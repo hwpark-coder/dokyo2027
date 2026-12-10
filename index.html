@@ -111,7 +111,7 @@ dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
 #map{position:absolute;inset:0;background:transparent;font-family:inherit}
 .leaflet-container a.leaflet-control-zoom-in,.leaflet-container a.leaflet-control-zoom-out{width:36px;height:36px;line-height:34px}
 .fitbtn{position:absolute;right:12px;bottom:30px;z-index:500;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2);display:grid;place-items:center;cursor:pointer}
-.schem{position:absolute;right:12px;top:12px;z-index:500;font-size:12px;background:var(--card);color:var(--sub);border-radius:8px;padding:4px 8px;max-width:60%}
+.schem{position:absolute;left:56px;top:12px;z-index:500;font-size:12px;background:var(--card);color:var(--sub);border-radius:8px;padding:4px 8px;max-width:60%}
 .pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 Pretendard,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
 .pin.move{width:24px;height:24px;margin:3px;font-size:11px}
 .pin.on{transform:scale(1.35);box-shadow:0 0 0 5px rgba(232,65,47,.3),0 2px 8px rgba(0,0,0,.4)}
@@ -276,8 +276,11 @@ if(window.L){
  [['우에노',35.7160,139.7790],['긴자',35.6730,139.7610],['츠키지',35.6655,139.7745],['롯폰기',35.6640,139.7290],['도쿄역',35.6825,139.7690],['가나마치',35.7705,139.8725],['아키하바라',35.6990,139.7760],['신바시',35.6650,139.7560],['이리야',35.7228,139.7860],['시부야',35.6580,139.7040],['신주쿠',35.6896,139.7030],['도쿄만',35.6200,139.7900],['스미다강',35.7280,139.8050]].forEach(([t,a,b])=>
   L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="stlbl">${t}</span>`,iconSize:null,iconAnchor:[-4,8]})}).addTo(base));
  const schem=document.getElementById('schem');schem.hidden=false;
- const tiles=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지리원타일 (国土地理院)</a>'});
- tiles.once('tileload',()=>{map.removeLayer(base);schem.hidden=true});tiles.addTo(map);
+ const osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'});
+ const gsi=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지리원타일 (国土地理院)</a>'});
+ const hide=()=>{if(map.hasLayer(base))map.removeLayer(base);schem.hidden=true};
+ osm.on('tileload',hide);gsi.on('tileload',hide);osm.addTo(map);
+ L.control.layers({'기본 지도 (OpenStreetMap)':osm,'연한 지도 (国土地理院)':gsi},null,{position:'topright'}).addTo(map);
  // 숙소 핀
  L.marker(LL['三井ガーデンホテル上野'],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin home">H</div>',iconSize:[30,30],iconAnchor:[15,15]})})
   .addTo(map).bindTooltip('숙소 · 미츠이 가든 호텔 우에노',{direction:'top',offset:[0,-14]});
