@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>도쿄 2박 3일 일정</title>
+<meta name="claude:search" content="도쿄 2박 3일 연말 여행 일정을 모바일 여행 앱처럼 보여주는 페이지. 날짜 탭을 누르면 지도에 번호 핀과 점선 동선이 그려지고, 핀이나 아래 장소 카드를 누르면 서로 연동되어 확대된다. 교통편, 쇼핑 체크리스트도 있으며 트리플이나 여행 플래너 앱의 지도 일정 화면과 비슷하다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+/* VOICE: 친근하고 정돈된 여행 앱, 한눈에 다음 할 일이 보이는 톤
+   IDEA: 여행 앱의 일정 탭 — 날짜 칩, 큰 시간 숫자가 걸린 타임라인, 이동 카드
+   PICTURE: 상단 티켓형 히어로(D-day·숙소) + 시간대 타임라인 자체
+   COLOUR and TYPE: 흰 바탕, 먹색 글자, 도리이 붉은색 포인트, 이동은 청록 / Pretendard 4단계
+   LAYOUT: 480px 앱 셸, 900px 이상에선 3일을 나란히 펼침 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3f1,#0f1012);--card:light-dark(#fff,#1a1b1e);--ink:light-dark(#16181d,#eceae6);
+--sub:light-dark(#6b6f76,#9a9ca2);--line:light-dark(#e6e5e1,#2a2b2f);--red:#e8412f;--redbg:light-dark(#fdece9,#3a1915);
+--teal:light-dark(#0f8a7e,#3cc2b3);--tealbg:light-dark(#e5f4f2,#12302c);--warn:light-dark(#9a5b00,#f0b85a);--warnbg:light-dark(#fff4dd,#33270f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
+header{padding:20px 16px 8px}
+.hero{background:var(--red);color:#fff;border-radius:22px;padding:22px 20px 18px;position:relative;overflow:hidden}
+.hero svg{position:absolute;right:-6px;top:18px;width:120px;height:auto;opacity:.95}
+.hero small{font-size:13px;opacity:.85}
+.hero h1{font-size:32px;line-height:1.08;margin:4px 0 10px;text-wrap:balance;word-break:keep-all}
+body{word-break:keep-all;overflow-wrap:anywhere}
+.dday{display:inline-block;background:#fff;color:var(--red);font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px}
+.stay{display:flex;gap:10px;align-items:center;margin-top:14px;background:rgba(0,0,0,.16);border-radius:14px;padding:10px 12px;font-size:14px;position:relative;z-index:1}
+.stay b{display:block;font-size:15px}
+.tabs{position:sticky;top:0;z-index:1200;background:var(--bg);display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 15px Pretendard,sans-serif;min-height:44px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+main{padding:0 16px}
+.view{display:none}.view.on{display:block}
+.dayhead{margin:6px 0 12px}
+.dayhead h2{font-size:24px;line-height:1.2;margin:0}
+.dayhead p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.note{border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 12px;background:var(--warnbg);color:var(--warn)}
+.note b{color:var(--ink)}
+.tl{list-style:none;margin:0;padding:0}
+.tl li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;position:relative;padding-bottom:12px}
+.tl li::before{content:"";position:absolute;left:25px;top:28px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.t{font-weight:800;font-size:16px;white-space:nowrap;padding-top:12px;text-align:right}
+.c{background:var(--card);border-radius:16px;padding:12px 14px;border:1px solid var(--line)}
+.c.move{background:var(--tealbg);border-color:transparent}
+.c h3{font-size:17px;margin:0;line-height:1.3}
+.c p{margin:4px 0 0;font-size:14px;color:var(--sub)}
+.c p b{color:var(--ink)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin:0 4px 4px 0;white-space:nowrap}
+.k-food{background:var(--redbg);color:var(--red)}.k-shop{background:light-dark(#eef0ff,#1f2340);color:light-dark(#3949c7,#9ba7ff)}
+.k-see{background:light-dark(#f1f7e6,#22301a);color:light-dark(#4d7a12,#a7d36b)}.k-move{background:light-dark(#fff,#0f1012);color:var(--teal)}
+.k-pick{background:var(--ink);color:var(--bg)}.k-new{background:var(--warnbg);color:var(--warn)}
+.map{display:inline-flex;align-items:center;gap:4px;margin-top:8px;font-size:13px;font-weight:600;color:var(--teal);text-decoration:none;min-height:32px}
+.alt{margin-top:8px;font-size:13px;border-top:1px dashed var(--line);padding-top:8px;color:var(--sub)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+.sec h3{margin:0 0 8px;font-size:18px}
+.sec ol,.sec ul{margin:0;padding-left:20px;font-size:15px}.sec li{margin:4px 0}
+.route{display:grid;gap:8px;margin:8px 0}
+.r{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.r i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--tealbg);color:var(--teal);font-style:normal;font-weight:800;display:grid;place-items:center;font-size:13px}
+.pill{display:inline-block;background:var(--bg);border-radius:8px;padding:2px 8px;font-size:13px;margin:2px 4px 2px 0;white-space:nowrap}
+.check{list-style:none;padding:0!important}
+.check label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
+.check input{width:20px;height:20px;accent-color:var(--red)}
+.check input:checked+span{text-decoration:line-through;color:var(--sub)}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 10px}.prog div{height:100%;background:var(--red);transition:width .3s}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:600}
+.ok{color:var(--teal);font-weight:700;white-space:nowrap}.no{color:var(--red);font-weight:700;white-space:nowrap}
+nav.bot{position:fixed;left:0;right:0;bottom:0;z-index:9;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.bot div{display:flex;width:100%;max-width:480px}
+nav.bot button{flex:1;border:0;background:none;color:var(--sub);font:600 13px Pretendard,sans-serif;padding:8px 0 10px;min-height:56px;cursor:pointer;display:grid;justify-items:center;gap:2px}
+nav.bot button svg{width:22px;height:22px}
+nav.bot button[aria-current=true]{color:var(--red)}
+.foot{font-size:13px;color:var(--sub);padding:4px 2px 20px}
+.mapcol{padding:0 16px}
+.mapwrap{position:relative;isolation:isolate;z-index:0;height:min(52vh,440px);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:light-dark(#eceee9,#17191b)}
+#map{position:absolute;inset:0;background:transparent;font-family:inherit}
+.leaflet-container a.leaflet-control-zoom-in,.leaflet-container a.leaflet-control-zoom-out{width:36px;height:36px;line-height:34px}
+.fitbtn{position:absolute;right:12px;bottom:30px;z-index:500;width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.2);display:grid;place-items:center;cursor:pointer}
+.schem{position:absolute;right:12px;top:12px;z-index:500;font-size:12px;background:var(--card);color:var(--sub);border-radius:8px;padding:4px 8px;max-width:60%}
+.pin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 13px/1 Pretendard,sans-serif;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .2s}
+.pin.move{width:24px;height:24px;margin:3px;font-size:11px}
+.pin.on{transform:scale(1.35);box-shadow:0 0 0 5px rgba(232,65,47,.3),0 2px 8px rgba(0,0,0,.4)}
+.pin.home{background:var(--ink);color:var(--bg);border-radius:9px}
+.p-food{background:#e8412f}.p-shop{background:#3949c7}.p-see{background:#4d8a12}.p-move{background:#0f8a7e}
+.stlbl{font:700 12px Pretendard,sans-serif;color:light-dark(#5b5f66,#a9acb2);white-space:nowrap;text-shadow:0 0 3px var(--bg),0 0 3px var(--bg)}
+.cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px 2px 6px;scrollbar-width:none}
+.cards::-webkit-scrollbar{display:none}
+.cc{flex:0 0 86%;scroll-snap-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.cc.on{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.cc .pin{flex:none;transition:none}
+.cc b{display:block;font-size:16px;line-height:1.3}
+.cc small{display:block;color:var(--sub);font-size:13px;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cnav{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub);padding:0 2px 8px}
+.cnav button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:50%;width:36px;height:36px;cursor:pointer;font:700 16px sans-serif}
+.tl li{cursor:pointer}.tl li.on .c{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.tl .num{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:800;margin-right:4px;vertical-align:1px}
+@media(min-width:960px){
+ .app{max-width:1240px;padding-inline:24px}
+ .hero h1{font-size:44px}
+ .planbody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+ .mapcol{position:sticky;top:76px;padding:0}
+ .mapwrap{height:calc(100vh - 320px);min-height:380px}
+ #days{padding:0}
+ #info.on,#list.on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ nav.bot div{max-width:560px}
+}
+@media(prefers-reduced-motion:reduce){.prog div{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="hero">
+  <small>2026.12.28 (월) – 12.30 (수) · 2박 3일</small>
+  <h1>도쿄 연말 여행</h1>
+  <span class="dday" id="dday">D-?</span>
+  <div class="stay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true" style="position:static;width:22px;opacity:1"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>
+   <div><b>미츠이 가든 호텔 우에노</b>三井ガーデンホテル上野 · JR 우에노역 바로 앞</div></div>
+  <svg viewBox="0 0 160 130" aria-hidden="true"><g fill="#fff"><rect x="18" y="22" width="128" height="12" rx="4"/><rect x="30" y="40" width="104" height="8" rx="3" opacity=".85"/><rect x="40" y="34" width="12" height="96"/><rect x="112" y="34" width="12" height="96"/></g><g fill="#000" opacity=".18"><rect x="48" y="34" width="4" height="96"/><rect x="120" y="34" width="4" height="96"/></g><circle cx="140" cy="10" r="3" fill="#fff" opacity=".7"/><circle cx="12" cy="60" r="2" fill="#fff" opacity=".6"/><circle cx="150" cy="70" r="2" fill="#fff" opacity=".6"/></svg>
+ </div>
+</header>
+
+<section id="plan" class="pg on">
+ <div class="tabs" role="tablist" id="daytabs"></div>
+ <div class="planbody">
+  <div class="mapcol">
+   <div class="mapwrap"><div id="map" aria-label="일정 지도"></div>
+    <button class="fitbtn" id="fit" aria-label="하루 동선 전체 보기"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <span class="schem" id="schem" hidden>간략 지도 · 핀 위치는 대략적이에요</span></div>
+   <div class="cards" id="cards" aria-label="장소 카드"></div>
+   <div class="cnav"><button id="prev" aria-label="이전 장소">‹</button><span id="cpos"></span><button id="next" aria-label="다음 장소">›</button></div>
+  </div>
+  <main class="days" id="days"></main>
+ </div>
+</section>
+
+<main id="move" class="pg" hidden></main>
+<main id="list" class="pg" hidden></main>
+<main id="info" class="pg" hidden></main>
+<p class="foot" style="padding:0 18px 24px">연말(12/29~12/31)엔 식당·상점이 단축 영업하거나 쉬는 곳이 많아요. <b>확인</b> 표시가 붙은 곳은 출발 전 구글맵·공식 SNS로 영업 여부를 한 번 더 확인하세요.</p>
+</div>
+
+<nav class="bot" aria-label="메뉴"><div id="botnav"></div></nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const G=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const DAYS=[
+{id:'d1',chip:'12/28 월',title:'1일차 · 우에노 체크인',sub:'가나마치 → 우에노, 저녁엔 치이카와 & 아메요코',
+ note:'<b>우에노 동물원·국립서양미술관은 이날 못 가요.</b> 둘 다 월요일 휴관이고, 29일부터는 연말 휴관(매년 12/29~1/1 전후)이라 이번 일정엔 넣지 않았어요. 대신 연말 내내 여는 <b>모리 미술관</b>을 2일차 밤에 넣었어요.',
+ items:[
+ ['15:00','move','가나마치 → 우에노 이동','<b>추천: 게이세이선</b> 게이세이 가나마치역 → 게이세이 다카사고(환승) → 게이세이 우에노. 약 40분, 400엔 안팎. 게이세이 우에노에서 호텔까지 도보 8분.','京成金町駅'],
+ ['16:00','see','호텔 체크인 · 짐 풀기','JR 우에노역 아사쿠사 출구 쪽. 체크인하면서 30일 짐 보관 가능 여부도 같이 물어보세요.','三井ガーデンホテル上野',['pick']],
+ ['16:40','food','하브스 우에노점 · 케이크 타임','과일 듬뿍 밀크레이프. 저녁 전 가볍게 한 조각 나눠 먹기 좋아요.','HARBS 上野',['확인']],
+ ['17:30','shop','야마시로야 · 치이카와 사냥','우에노역 바로 앞 6층짜리 장난감 백화점. 치이카와·캐릭터 굿즈 층부터 공략. 21시 전후까지 영업.','ヤマシロヤ 上野',['pick']],
+ ['18:30','see','아메요코 연말 시장','12월 28~31일은 설 장보기 인파로 시장이 가장 북적이는 시기. 연말 도쿄 분위기를 제대로 느낄 수 있어요. 소매치기 주의.','アメ横商店街'],
+ ['19:30','food','츠키시마 몬자 모헤지 우에노점','몬자야키 저녁. 연말이라 대기 가능성 있으니 예약 가능하면 미리 예약.','月島もんじゃ もへじ 上野',['확인']],
+ ]},
+{id:'d2',chip:'12/29 화',title:'2일차 · 츠키지 → 긴자 → 롯폰기',sub:'아침 빵, 낮 문구 쇼핑, 밤엔 미술관과 야경',
+ note:'<b>513BAKERY는 도쿄에 츠키지 본점 하나</b>예요(일요일 휴무, 10:00~). 긴자에서 걸어서 15분이라 2일차 아침에 넣었어요. 국립신미술관은 화요일 휴관이라 모리 미술관만 넣었어요.',
+ items:[
+ ['08:45','move','우에노 → 츠키지','도쿄메트로 히비야선 우에노 → 츠키지, 환승 없이 약 15분.','築地駅'],
+ ['09:00','see','츠키지 장외시장 연말 구경','연말 장보기로 활기찬 시장. 다마고야키, 딸기 모찌 등 간단히 먹으며 한 바퀴.','築地場外市場'],
+ ['10:00','food','513BAKERY 츠키지 본점 (필수)','오픈 시간 맞춰 입장. 인기 빵은 일찍 빠져요. 츠키지 2-11-4.','513BAKERY 東京築地本店',['pick','확인']],
+ ['10:40','move','긴자까지 산책','하루미 거리를 따라 도보 약 15분. 가부키자를 지나요.','歌舞伎座'],
+ ['11:00','shop','긴자 이토야 (G.Itoya)','다이어리·달력의 성지. 층별로 노트, 펜, 카드가 나뉘어 있어 시간이 훌쩍 가요. 내년 다이어리는 여기서 먼저 비교.','銀座 伊東屋 本店',['pick']],
+ ['12:30','food','점심 · 츠지타 긴자','진한 츠케멘. 대안: 잇푸도 긴자점, 아부라소바 긴자구미, 무기토 올리브(닭육수 라멘).','つじ田 銀座',['확인']],
+ ['13:30','shop','마로니에 게이트 긴자: 로프트 + 다이소','긴자 로프트에서 다이어리·스티커, 같은 건물 다이소(스탠다드 프로덕츠 포함)에서 소소한 문구.','マロニエゲート銀座 ロフト',['pick']],
+ ['14:40','shop','무인양품 긴자','세계 최대급 MUJI. 심플한 다이어리·리필 속지, 6층 MUJI 다이너도 있어요.','無印良品 銀座'],
+ ['15:40','food','돌체 타쿠보 긴자 · 디저트','긴자 거리 산책 중 디저트 한 번. 근처 긴자 기무라야에서 단팥빵 사가기.','DOLCE TACUBO GINZA',['확인']],
+ ['16:30','shop','유니클로·GU 긴자','유니클로 긴자 플래그십과 GU 긴자는 걸어서 몇 분 거리. 연말 한정 특가 확인.','ユニクロ 銀座店'],
+ ['18:00','food','저녁 · 긴하치 (긴자 Ginhachi)','긴자에서 저녁. 연말이라 예약 추천. 대안: 무기토 올리브, 잇푸도.','銀座 Ginhachi',['확인']],
+ ['19:30','move','긴자 → 롯폰기','히비야선 긴자 → 롯폰기, 환승 없이 약 10분.','六本木駅'],
+ ['19:45','see','모리 미술관 + 도쿄 시티뷰','롯폰기힐스 52층 전망대에서 도쿄타워 야경. 모리 미술관은 연말에도 쉬지 않고 밤 늦게까지 열어요.','森美術館',['확인']],
+ ['21:30','move','롯폰기 → 우에노 (숙소)','히비야선 한 번에 우에노까지 약 25분. 그대로 호텔로.','上野駅'],
+ ]},
+{id:'d3',chip:'12/30 수',title:'3일차 · 우에노 한 바퀴 → 나리타',sub:'짐은 호텔에 맡기고 가볍게, 16시 스카이라이너',
+ note:'<b>20:00 출발 = 늦어도 17:30엔 공항 도착.</b> 호텔에서 게이세이 우에노역이 가까워서 짐을 맡기고 우에노 근처만 돌다가 스카이라이너로 가는 게 가장 편해요.',
+ items:[
+ ['08:30','see','체크아웃 · 짐 맡기기','프런트에 캐리어 보관 후 몸만 나가기. 보관표 꼭 챙기기.','三井ガーデンホテル上野'],
+ ['09:00','food','이리야 플러스 카페 · 수플레 팬케이크 아침','히비야선 우에노 → 이리야 1정거장, 또는 도보 15분. 팬케이크는 굽는 데 시간이 걸려요. 오픈 시간·연말 영업 확인.','いりやプラスカフェ',['pick','확인']],
+ ['10:30','move','우에노 공원 산책','공원을 가로질러 동쪽(벤텐도·시노바즈 연못 쪽)으로.','上野恩賜公園'],
+ ['11:00','food','세이버 더 말차','우에노 공원 동쪽의 조용한 말차 카페(월요일 휴무라 30일에 배치). 우에노코엔 16-25.','Savor the Matcha 上野',['확인']],
+ ['12:30','food','라멘 카모토네기 우에노 오카치마치 본점','오리·파 육수 라멘으로 마지막 점심.','鴨to葱 御徒町',['확인']],
+ ['13:30','shop','마지막 쇼핑: 아메요코 · 야마시로야','첫날 못 산 치이카와 굿즈, 드럭스토어·과자 선물 정리.','ヤマシロヤ 上野'],
+ ['15:30','move','호텔에서 짐 찾기','게이세이 우에노역까지 도보 약 8분. 엘리베이터 있는 입구 이용.','京成上野駅'],
+ ['16:00','move','스카이라이너 → 나리타 공항','게이세이 우에노 → 나리타 공항 약 45분(2터미널 먼저, 그다음 1터미널). 지정석이라 미리 예매 추천.','京成上野駅 スカイライナー',['pick']],
+ ['17:00','see','나리타 공항 도착 · 체크인','항공사 터미널 확인(대한항공·아시아나 T1, 그 외는 항공권 확인). 면세점에서 남은 엔화 쓰기.','成田国際空港'],
+ ['20:00','move','✈ 인천행 출발','',''],
+ ]}];
+
+// 대략적인 좌표 (지도 표시용)
+const LL={'京成金町駅':[35.7685,139.8703],'三井ガーデンホテル上野':[35.7127,139.7787],'HARBS 上野':[35.7131,139.7752],'ヤマシロヤ 上野':[35.7106,139.7748],
+'アメ横商店街':[35.7097,139.7743],'月島もんじゃ もへじ 上野':[35.7088,139.7762],'築地駅':[35.6680,139.7720],'築地場外市場':[35.6654,139.7707],
+'513BAKERY 東京築地本店':[35.6697,139.7736],'歌舞伎座':[35.6694,139.7678],'銀座 伊東屋 本店':[35.6720,139.7670],'つじ田 銀座':[35.6705,139.7633],
+'マロニエゲート銀座 ロフト':[35.6747,139.7668],'無印良品 銀座':[35.6728,139.7654],'DOLCE TACUBO GINZA':[35.6700,139.7658],'ユニクロ 銀座店':[35.6695,139.7646],
+'銀座 Ginhachi':[35.6712,139.7662],'六本木駅':[35.6628,139.7314],'森美術館':[35.6604,139.7292],'上野駅':[35.7138,139.7770],'いりやプラスカフェ':[35.7215,139.7850],
+'上野恩賜公園':[35.7150,139.7730],'Savor the Matcha 上野':[35.7118,139.7722],'鴨to葱 御徒町':[35.7078,139.7740],'京成上野駅':[35.7113,139.7737],
+'京成上野駅 スカイライナー':[35.7111,139.7733],'成田国際空港':[35.7720,140.3929]};
+const FAR=new Set(['成田国際空港']);
+const KIND={food:['k-food','맛집·카페'],shop:['k-shop','쇼핑'],see:['k-see','구경'],move:['k-move','이동']};
+const tagHtml=t=>t==='pick'?'<span class="tag k-pick">필수</span>':'<span class="tag k-new">'+t+'</span>';
+// 각 일자별 지도 포인트(좌표 있는 항목만) 번호 매기기
+DAYS.forEach(d=>{let n=0;d.pts=[];d.items.forEach((it,i)=>{const ll=LL[it[4]];if(ll){it.n=++n;it.ix=d.pts.length;d.pts.push({it,ll,i})}})});
+const card=(it,i)=>{const [t,k,h,p,q,tags=[]]=it;return `<li data-i="${i}" ${it.n?`data-ix="${it.ix}"`:''}><div class="t">${t}</div><div class="c ${k==='move'?'move':''}">
+ ${it.n?`<span class="num p-${k}">${it.n}</span>`:''}<span class="tag ${KIND[k][0]}">${KIND[k][1]}</span>${tags.map(tagHtml).join('')}
+ <h3>${h}</h3>${p?`<p>${p}</p>`:''}${q?`<a class="map" href="${G(q)}" target="_blank" rel="noopener">구글맵에서 열기 ›</a>`:''}</div></li>`};
+
+document.getElementById('days').innerHTML=DAYS.map((d,i)=>`<section class="view${i?'':' on'}" id="${d.id}" role="tabpanel">
+ <div class="dayhead"><h2>${d.title}</h2><p>${d.sub}</p></div>
+ <div class="note">${d.note}</div><ol class="tl">${d.items.map(card).join('')}</ol></section>`).join('');
+const tabs=document.getElementById('daytabs');
+tabs.innerHTML=DAYS.map((d,i)=>`<button role="tab" aria-selected="${!i}" data-d="${d.id}">${d.chip}</button>`).join('');
+
+// ---- 지도 ----
+const cards=document.getElementById('cards'),cpos=document.getElementById('cpos');
+let map=null,layer=null,markers=[],cur=null,act=-1,lock=0;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+if(window.L){
+ map=L.map('map',{zoomControl:true,attributionControl:true,tap:true}).setView([35.69,139.77],13);
+ map.attributionControl.setPrefix(false);
+ // 지도 타일: 막히는 환경(아티팩트)에선 직접 그린 간략 지도로 대체
+ const base=L.layerGroup().addTo(map);
+ const water={color:'#7fb4d6',weight:0,fillColor:'#9cc8e4',fillOpacity:.55};
+ L.polygon([[35.625,139.745],[35.640,139.752],[35.652,139.760],[35.660,139.768],[35.655,139.780],[35.648,139.795],[35.640,139.815],[35.632,139.840],[35.600,139.900],[35.540,139.900],[35.540,139.740]],water).addTo(base);
+ L.polyline([[35.790,139.795],[35.765,139.800],[35.745,139.808],[35.728,139.802],[35.712,139.799],[35.700,139.795],[35.690,139.790],[35.680,139.787],[35.672,139.784],[35.663,139.778],[35.655,139.774]],{color:'#9cc8e4',weight:9,opacity:.8}).addTo(base);
+ L.polyline([[35.800,139.870],[35.770,139.880],[35.745,139.878],[35.720,139.872],[35.700,139.862],[35.680,139.857]],{color:'#9cc8e4',weight:9,opacity:.8}).addTo(base);
+ const park={color:'#86bf6b',weight:0,fillColor:'#9fd18a',fillOpacity:.5};
+ L.polygon([[35.7200,139.7700],[35.7205,139.7760],[35.7140,139.7765],[35.7105,139.7740],[35.7120,139.7695],[35.7165,139.7690]],park).addTo(base);
+ L.polygon([[35.6930,139.7480],[35.6920,139.7580],[35.6800,139.7590],[35.6760,139.7540],[35.6790,139.7470],[35.6880,139.7450]],park).addTo(base);
+ L.polygon([[35.6640,139.7610],[35.6630,139.7660],[35.6580,139.7650],[35.6590,139.7600]],park).addTo(base);
+ const line=(pts,c,w=4,dash)=>L.polyline(pts,{color:c,weight:w,opacity:.75,dashArray:dash,lineCap:'round'}).addTo(base);
+ line([[35.6812,139.7671],[35.6918,139.7709],[35.6984,139.7731],[35.7075,139.7748],[35.7138,139.7770],[35.7213,139.7781],[35.7281,139.7707],[35.7381,139.7608],[35.7365,139.7470],[35.7334,139.7393],[35.7318,139.7286],[35.7295,139.7109],[35.7212,139.7066],[35.7128,139.7038],[35.7012,139.7005],[35.6896,139.7006],[35.6830,139.7020],[35.6702,139.7027],[35.6580,139.7016],[35.6467,139.7101],[35.6339,139.7157],[35.6262,139.7236],[35.6197,139.7286],[35.6285,139.7388],[35.6355,139.7407],[35.6457,139.7476],[35.6555,139.7570],[35.6663,139.7583],[35.6750,139.7630],[35.6812,139.7671]],'#7cbf3f');
+ line([[35.7208,139.7843],[35.7117,139.7766],[35.7072,139.7766],[35.6982,139.7741],[35.6912,139.7783],[35.6862,139.7827],[35.6799,139.7799],[35.6748,139.7773],[35.6680,139.7720],[35.6694,139.7672],[35.6716,139.7636],[35.6745,139.7597],[35.6735,139.7509],[35.6630,139.7449],[35.6628,139.7314]],'#9a9c94',4);
+ line([[35.7685,139.8703],[35.7505,139.8667],[35.7457,139.8564],[35.7440,139.8300],[35.7430,139.8050],[35.7380,139.7880],[35.7281,139.7707],[35.7200,139.7700],[35.7113,139.7737]],'#2b4aa8',3,'1 6');
+ [['우에노',35.7160,139.7790],['긴자',35.6730,139.7610],['츠키지',35.6655,139.7745],['롯폰기',35.6640,139.7290],['도쿄역',35.6825,139.7690],['가나마치',35.7705,139.8725],['아키하바라',35.6990,139.7760],['신바시',35.6650,139.7560],['이리야',35.7228,139.7860],['시부야',35.6580,139.7040],['신주쿠',35.6896,139.7030],['도쿄만',35.6200,139.7900],['스미다강',35.7280,139.8050]].forEach(([t,a,b])=>
+  L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="stlbl">${t}</span>`,iconSize:null,iconAnchor:[-4,8]})}).addTo(base));
+ const schem=document.getElementById('schem');schem.hidden=false;
+ const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
+ tiles.once('tileload',()=>{map.removeLayer(base);schem.hidden=true});tiles.addTo(map);
+ // 숙소 핀
+ L.marker(LL['三井ガーデンホテル上野'],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin home">H</div>',iconSize:[30,30],iconAnchor:[15,15]})})
+  .addTo(map).bindTooltip('숙소 · 미츠이 가든 호텔 우에노',{direction:'top',offset:[0,-14]});
+ document.getElementById('fit').onclick=()=>fit();
+}
+const icon=(p,on)=>L.divIcon({className:'',html:`<div class="pin p-${p.it[1]}${p.it[1]==='move'?' move':''}${on?' on':''}">${p.it.n}</div>`,iconSize:[30,30],iconAnchor:[15,15]});
+const fit=()=>{if(!map||!cur)return;const b=cur.pts.filter(p=>!FAR.has(p.it[4])).map(p=>p.ll);if(b.length)map.fitBounds(b,{padding:[36,36],maxZoom:16})};
+function drawDay(d){
+ cur=d;act=-1;
+ cards.innerHTML=d.pts.map((p,i)=>`<button class="cc" data-ix="${i}"><span class="pin p-${p.it[1]}${p.it[1]==='move'?' move':''}">${p.it.n}</span><span><b>${p.it[2]}</b><small>${p.it[0]} · ${KIND[p.it[1]][1]}${p.it[3]?' · '+p.it[3].replace(/<[^>]+>/g,''):''}</small></span></button>`).join('');
+ if(!map){cpos.textContent=d.pts.length+'곳';return}
+ if(layer)map.removeLayer(layer);layer=L.layerGroup().addTo(map);markers=[];
+ L.polyline(d.pts.map(p=>p.ll),{color:css('--ink')||'#222',weight:3,dashArray:'6 8',opacity:.7}).addTo(layer);
+ d.pts.forEach((p,i)=>{const m=L.marker(p.ll,{icon:icon(p),riseOnHover:true,title:p.it[2]}).addTo(layer);m.on('click',()=>select(i,'map'));markers.push(m)});
+ fit();cpos.textContent='장소를 누르거나 카드를 넘겨 보세요';
+}
+function select(i,from){
+ if(!cur||i<0||i>=cur.pts.length)return;
+ if(act>=0&&markers[act])markers[act].setIcon(icon(cur.pts[act]));
+ act=i;const p=cur.pts[i];
+ if(markers[i]){markers[i].setIcon(icon(p,true));markers[i].setZIndexOffset(1000);
+  if(!FAR.has(p.it[4]))map.flyTo(p.ll,Math.max(map.getZoom(),15),{duration:.6});else map.flyTo(p.ll,10,{duration:.8})}
+ cards.querySelectorAll('.cc').forEach((c,j)=>c.classList.toggle('on',j===i));
+ if(from!=='cards'){const c=cards.children[i];lock=Date.now();cards.scrollTo({left:c.offsetLeft-(cards.clientWidth-c.offsetWidth)/2,behavior:'smooth'})}
+ const sec=document.getElementById(cur.id);sec.querySelectorAll('.tl li').forEach(li=>li.classList.toggle('on',li.dataset.ix==String(i)));
+ cpos.textContent=`${p.it.n} / ${cur.pts.length} · ${p.it[0]}`;
+ if(from==='list'&&innerWidth<960)document.querySelector('.mapwrap').scrollIntoView({behavior:'smooth',block:'center'});
+}
+cards.addEventListener('click',e=>{const c=e.target.closest('.cc');if(c)select(+c.dataset.ix,'cardclick')});
+let st;cards.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{if(Date.now()-lock<700)return;
+ const mid=cards.scrollLeft+cards.clientWidth/2;let best=0,bd=1e9;[...cards.children].forEach((c,j)=>{const dd=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(dd<bd){bd=dd;best=j}});
+ if(best!==act)select(best,'cards')},140)},{passive:true});
+document.getElementById('prev').onclick=()=>select(act<=0?0:act-1);
+document.getElementById('next').onclick=()=>select(act<0?0:Math.min(act+1,cur.pts.length-1));
+document.getElementById('days').addEventListener('click',e=>{if(e.target.closest('a'))return;const li=e.target.closest('li[data-ix]');if(li)select(+li.dataset.ix,'list')});
+document.addEventListener('keydown',e=>{if(document.getElementById('plan').hidden||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==='ArrowRight')document.getElementById('next').click();if(e.key==='ArrowLeft')document.getElementById('prev').click()});
+
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ tabs.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',x===b));
+ document.querySelectorAll('#days .view').forEach(v=>v.classList.toggle('on',v.id===b.dataset.d));
+ drawDay(DAYS.find(d=>d.id===b.dataset.d));
+ try{localStorage.setItem('tk-day',b.dataset.d)}catch(_){}});
+drawDay(DAYS[0]);
+
+document.getElementById('move').innerHTML=`
+<div class="sec"><h3>가나마치 → 호텔 (12/28 오후)</h3>
+ <p style="margin:0 0 6px;color:var(--sub);font-size:14px">시티타워 가나마치는 JR·게이세이 가나마치역과 바로 붙어 있어요.</p>
+ <div class="route"><div class="r"><i>1</i><div><b>게이세이 가나마치역</b> 탑승 · 가나마치선 <span class="pill">약 5분</span></div></div>
+ <div class="r"><i>2</i><div><b>게이세이 다카사고</b>에서 본선 상행(우에노 방면) 환승 <span class="pill">같은 역 안 환승</span></div></div>
+ <div class="r"><i>3</i><div><b>게이세이 우에노</b> 하차 <span class="pill">약 20~25분</span></div></div>
+ <div class="r"><i>4</i><div>시노바즈 출구 쪽으로 나와 호텔까지 도보 <span class="pill">약 8분</span></div></div></div>
+ <p style="margin:6px 0 0;font-size:14px"><b>합계 약 40~45분 · 400엔 안팎</b> (Suica·트래블카드 터치 가능)</p>
+ <div class="alt"><b>JR 대안</b>: JR 가나마치 → 조반선 각역정차 → 기타센주에서 JR 조반선 쾌속 환승 → JR 우에노. 우에노역에선 호텔이 더 가깝지만 기타센주 환승 동선이 길어요.<br>
+ <b>짐이 많다면 택시</b>: 약 30~40분, 대략 5,000~6,000엔. 퇴근 시간 전이라 막힘은 덜한 편.</div></div>
+<div class="sec"><h3>마지막 날 짐 보관</h3><ul>
+ <li>체크아웃 후 <b>호텔 프런트에 맡기기</b>가 가장 편해요(투숙객 무료 보관이 일반적, 체크인 때 확인).</li>
+ <li>대안: 게이세이 우에노역 코인로커 — 대형 캐리어 칸은 빨리 차요.</li>
+ <li>15:30에 짐 찾기 → 16:00 스카이라이너. 이동이 짧아 여유가 있어요.</li></ul></div>
+<div class="sec"><h3>우에노 → 나리타 공항 (12/30)</h3>
+ <div class="route"><div class="r"><i>A</i><div><b>스카이라이너 (추천)</b> 게이세이 우에노 → 공항 <span class="pill">약 45분</span><span class="pill">약 2,600엔</span><br><span style="color:var(--sub);font-size:14px">전석 지정석. 한국 여행 앱에서 교환권을 미리 사 두면 창구 줄이 짧아요. 연말이라 미리 예매.</span></div></div>
+ <div class="r"><i>B</i><div><b>게이세이 액세스 특급·특급</b> <span class="pill">약 60~75분</span><span class="pill">1,000엔대</span><br><span style="color:var(--sub);font-size:14px">저렴하지만 일반 열차라 캐리어 들고 서서 갈 수도 있어요.</span></div></div></div>
+ <p style="margin:6px 0 0;font-size:14px">제2터미널(T2) 먼저 정차 → 제1터미널(T1). 항공권의 터미널을 꼭 확인하세요.</p></div>`;
+
+const CHECK=[
+['다이어리·문구',['내년 다이어리 (이토야에서 비교)','벽걸이·탁상 달력','다이어리 리필 속지 (무인양품)','스티커·마스킹테이프 (로프트)','펜·만년필 잉크 (이토야)']],
+['치이카와',['야마시로야 치이카와 굿즈','치이카와 인형 키링','치이카와 과자 (선물용)']],
+['먹거리 선물',['긴자 기무라야 단팥빵','513BAKERY 빵','말차 과자 (세이버 더 말차·공항)']],
+['출발 전 준비',['스카이라이너 예매','몬자 모헤지·긴하치 예약','Suica / 트래블카드 충전','호텔에 짐 보관 문의']]];
+let done={};try{done=JSON.parse(localStorage.getItem('tk-check')||'{}')}catch(_){}
+const renderList=()=>{let all=0,ok=0;
+ document.getElementById('list').innerHTML=CHECK.map(([g,xs])=>`<div class="sec"><h3>${g}</h3><ul class="check">${xs.map(x=>{all++;const c=!!done[x];if(c)ok++;
+ return `<li><label><input type="checkbox" data-k="${x}" ${c?'checked':''}><span>${x}</span></label></li>`}).join('')}</ul></div>`).join('');
+ const s=document.createElement('div');s.className='sec';s.style.gridColumn='1/-1';
+ s.innerHTML=`<h3>쇼핑 체크리스트 ${ok}/${all}</h3><div class="prog"><div style="width:${all?ok/all*100:0}%"></div></div><p style="margin:0;font-size:14px;color:var(--sub)">체크한 항목은 이 기기에 저장돼요.</p>`;
+ document.getElementById('list').prepend(s)};
+renderList();
+document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;
+ try{localStorage.setItem('tk-check',JSON.stringify(done))}catch(_){}renderList()});
+
+const STATUS=[
+['이리야 플러스 카페','3일차 아침',1],['츠키시마 몬자 모헤지','1일차 저녁',1],['라멘 카모토네기','3일차 점심',1],['하브스 우에노','1일차 간식',1],
+['세이버 더 말차','3일차 (월 휴무)',1],['513BAKERY','2일차 아침',1],['츠지타 긴자','2일차 점심',1],['긴하치','2일차 저녁',1],['돌체 타쿠보','2일차 디저트',1],
+['긴자 기무라야','2일차 선물',1],['잇푸도·아부라소바·무기토 올리브','2일차 대안',1],['츠지한','니혼바시 본점 · 긴자에서 1정거장, 줄 길어 대안으로',0],['본겐 커피','2일차 긴자 쇼핑 중 틈새로',1],
+['국립서양미술관','월요일·연말 휴관',0],['우에노 동물원','월요일·연말 휴관',0],['국립신미술관','화요일 휴관 · 연말 휴관 가능',0],['모리 미술관','2일차 밤',1],
+['아임 도넛 · 더 마차 도쿄','플랜 B (아래 참고)',0]];
+document.getElementById('info').innerHTML=`
+<div class="sec" style="grid-column:1/-1"><h3>보내준 리스트 → 어디에 넣었나</h3><table class="stack"><thead><tr><th>장소</th><th>배치</th></tr></thead><tbody>
+${STATUS.map(([a,b,o])=>`<tr><td>${a}</td><td class="${o?'ok':'no'}">${b}</td></tr>`).join('')}</tbody></table></div>
+<div class="sec"><h3>연말에 가기 좋은 곳</h3><ul>
+ <li><b>아메요코 연말 시장</b> — 12/28~31 설 장보기 인파. 1일차 저녁에 넣었어요.</li>
+ <li><b>츠키지 장외시장</b> — 연말 장보기로 가장 활기찬 때. 2일차 아침.</li>
+ <li><b>도쿄 시티뷰 야경</b> — 연말에도 영업, 겨울 공기가 맑아 야경이 선명해요.</li>
+ <li><b>마루노우치 일루미네이션</b> — 도쿄역~유라쿠초 가로수길. 긴자에서 걸어갈 수 있어 2일차 저녁 전에 잠깐 들러도 좋아요.</li>
+ <li><b>센소지 (아사쿠사)</b> — 우에노에서 긴자선 5분. 첫날 밤 시간이 남으면 야간 라이트업 산책.</li></ul></div>
+<div class="sec"><h3>문구·다이어리 추가 추천</h3><ul>
+ <li><b>긴자 츠타야 서점 (긴자 식스 6층)</b> — 디자인 다이어리·아트북. 로프트 근처.</li>
+ <li><b>카키모리 (구라마에)</b> — 표지·속지를 골라 나만의 노트를 만드는 곳. 이리야 카페 다음에 들르기 좋지만 연말 영업 확인 필요.</li>
+ <li><b>무인양품·로프트</b>는 12월 말이면 다이어리 할인을 시작하기도 해요.</li></ul></div>
+<div class="sec"><h3>치이카와 추가 추천</h3><ul>
+ <li><b>치이카와 베이커리 mini (다이마루 도쿄점 B1)</b> — 2026년 12월 18일 오픈한 신규 매장. 당분간 디지털 정리권제라 2일차 아침 일찍 도쿄역에 들르는 것도 방법.</li>
+ <li><b>치이카와 랜드 하라주쿠</b> — 2025년 10월 넓게 리뉴얼. 플랜 B 하라주쿠 코스와 함께.</li></ul></div>
+<div class="sec"><h3>말차 카페 대안</h3><ul>
+ <li><b>세이버 더 말차</b> — 숙소에서 가깝고 조용해서 그대로 유지했어요.</li>
+ <li><b>주게츠도 가부키자점</b> — 긴자 가부키자 타워 안 차 전문점. 2일차 츠키지→긴자 길목.</li>
+ <li><b>더 마차 도쿄 (미야시타 파크)</b> — 플랜 B 하라주쿠·시부야 코스에서.</li></ul></div>
+<div class="sec"><h3>플랜 B · 3일차 하라주쿠 코스</h3>
+ <p style="margin:0 0 6px;font-size:15px">오모테산도를 꼭 가고 싶다면 3일차를 이렇게 바꿔요.</p><ol>
+ <li>09:00 이리야 플러스 카페 아침</li><li>10:15 긴자선 우에노 → 오모테산도 (환승 없이 약 30분)</li>
+ <li>10:45 아임 도넛? 오모테산도 (줄 길면 포장)</li><li>11:30 치이카와 랜드 하라주쿠 · 키디랜드</li>
+ <li>12:30 더 마차 도쿄 미야시타 파크</li><li>14:15 시부야 → 우에노 긴자선 (약 30분)</li><li>15:00 짐 찾기 → 16:00 스카이라이너</li></ol>
+ <div class="alt">이 경우 세이버 더 말차·카모토네기·아메요코 마지막 쇼핑은 빠져요. 이동만 1시간이라 쇼핑 시간이 짧아지는 게 단점.</div></div>`;
+
+const NAV=[['plan','일정','<path d="M4 6h16M4 12h16M4 18h10"/>'],['move','교통','<path d="M6 17V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11M6 12h12M8 21l1-4M16 21l-1-4"/>'],
+['list','체크리스트','<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],['info','추천·정보','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+const bot=document.getElementById('botnav');
+bot.innerHTML=NAV.map(([id,l,p],i)=>`<button data-p="${id}" aria-current="${!i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${p}</svg>${l}</button>`).join('');
+const show=id=>{document.querySelectorAll('.pg').forEach(p=>{const on=p.id===id;p.hidden=!on;p.classList.toggle('on',on)});
+ bot.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.p===id));window.scrollTo(0,0);
+ if(id==='plan'&&map)setTimeout(()=>{map.invalidateSize();fit()},50)};
+bot.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)});
+
+const t=new Date(),dep=new Date(2026,11,28),n=Math.round((dep-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
+document.getElementById('dday').textContent=n>0?'D-'+n:n===0?'D-DAY':(n>-3?'여행 중':'다녀왔어요');
+let saved=null;try{saved=localStorage.getItem('tk-day')}catch(_){}
+const td=n<=0&&n>-3?DAYS[-n].id:saved;if(td){const b=tabs.querySelector(`[data-d="${td}"]`);if(b)b.click()}
+}
+</script>
+</body>
+</html>
