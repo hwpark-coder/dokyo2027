@@ -104,6 +104,7 @@ dialog.lb{border:0;padding:0;background:transparent;max-width:min(92vw,560px)}
 dialog.lb::backdrop{background:rgba(0,0,0,.75)}
 dialog.lb img{width:100%;border-radius:14px;display:block}
 dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
+.gtitle{font-size:18px;margin:16px 0 10px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}.gtitle span{font-size:14px;color:var(--sub)}.gtitle small{flex-basis:100%;font-size:13px;color:var(--sub);font-weight:500}
 .sec.my h3{display:flex;justify-content:space-between;align-items:baseline}.sec.my h3 span{font-size:14px;color:var(--sub);font-weight:600}
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
 .seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13px Pretendard,sans-serif;min-height:36px;cursor:pointer}
@@ -419,7 +420,8 @@ ${STATUS.map(([a,b,o])=>`<tr><td>${a}</td><td class="${o?'ok':'no'}">${b}</td></
 
 
 // ---- 편의점·돈키호테 쇼핑 ----
-const ST={seven:['세븐일레븐','#e4572e'],famima:['패밀리마트','#0a8f4b'],lawson:['로손','#1b63c6'],conv:['편의점·마트','#6b6f76'],donki:['돈키호테','#d9a400']};
+const ST={seven:['세븐일레븐','#e4572e'],famima:['패밀리마트','#0a8f4b'],lawson:['로손','#1b63c6'],conv:['편의점·마트','#6b6f76'],donki:['돈키호테','#d9a400'],air:['공항·기념품','#7a4b9a'],gu:['GU','#1d3c8f'],uniqlo:['유니클로','#d1001c']};
+const WEAR=['gu','uniqlo'];
 const CONV=['seven','famima','lawson','conv'];
 const SHOP=[
 {id:'natto',n:'낫토 김밥',jp:'納豆 手巻寿司',s:'lawson',img:'natto-roll.jpg',p:'214엔 (사진 기준)',m:'로손 김밥 코너. 아침이나 간식으로.'},
@@ -429,6 +431,13 @@ const SHOP=[
 {id:'brulee',n:'오하요 브륄레 아이스크림',jp:'OHAYO BRULEE',s:'conv',img:'ohayo-brulee.jpg',m:'편의점 아이스크림 냉동고. 호텔에 돌아가서 먹기.'},
 {id:'jersey',n:'저지 우유 푸딩',jp:'ジャージー牛乳プリン',s:'conv',img:'jersey-pudding.jpg',m:'오하요 푸딩. 편의점·마트 냉장 코너.'},
 {id:'sorbet',n:'소르베 구미 (백도맛)',jp:'NOBEL ソルベットグミ 白桃味',s:'conv',img:'sorbet-gummy.jpg',m:'겉은 사각, 속은 말랑한 셔벗 식감. 편의점·마트, 돈키호테 과자 코너에도 있어요.'},
+{id:'fmmatcha',n:'말차 크루아상 도넛',jp:'抹茶のクロワッサンドーナツ',s:'famima',img:'fm-matcha-donut.jpg',p:'180엔 (사진 기준)',m:'패밀리마트 베이커리. 우지 말차 크림. 시즌 한정이라 없을 수 있어요.'},
+{id:'osatsu',n:'오사츠도킷 소금버터 (고구마칩)',jp:'UHA味覚糖 おさつどきっ 塩バター',s:'conv',img:'osatsu-dokit.jpg',m:'바삭한 고구마 스낵. 편의점·돈키호테 과자 코너.'},
+{id:'yakiimo',n:'군고구마 말랭이',jp:'ちょこっと焼き芋 (5袋入)',s:'donki',img:'choko-yakiimo.jpg',m:'꾸덕하고 달콤한 스틱형 군고구마. 5봉 소포장이라 나눠 주기 좋아요.'},
+{id:'tbbrulee',n:'도쿄바나나 브륄레 타르트',jp:'東京ばな奈 ブリュレタルト',s:'air',img:'tokyo-banana-brulee.jpg',m:'선물용 과자. 3일차 나리타 공항 면세점이나 도쿄역 기념품점에서.'},
+{id:'gutee',n:'GU 골지 긴팔티 (여성)',jp:'GU リブクルーネックT',s:'gu',img:'gu-rib-tee.jpg',m:'기본 흰 골지티. 소매 엄지 구멍 디테일. 사이즈는 입어 보고.'},
+{id:'gusocks',n:'GU 골지 양말',jp:'GU リブソックス',s:'gu',img:'gu-socks.jpg',m:'가을·겨울용 기본 양말. 화이트·차콜.'},
+{id:'uniqlo',n:'유니클로 캐시미어 니트·머플러 & UT',jp:'UNIQLO カシミヤ / UT',s:'uniqlo',img:'uniqlo-ut-cashmere.jpg',m:'캐시미어 100% 니트·머플러가 한국보다 저렴한 편. 곰 그림 UT 그래픽 티도.'},
 {id:'hepa',n:'헤파리제 플러스 II (간 영양제)',jp:'ヘパリーゼプラスII',s:'donki',img:'hepalyse.png',m:'제3류 의약품. 돈키호테·드럭스토어 의약품 코너.'},
 {id:'rohto',n:'로토 C큐브 쿨 안약',jp:'ロート Cキューブ クール',s:'donki',img:'rohto-c3.jpg',m:'콘택트렌즈 끼고도 쓰는 안약. 드럭스토어에도 있어요.'},
 {id:'cabagin',n:'카베진 코와 α+ (위장약)',jp:'キャベジンコーワα＋',s:'donki',img:'kabejin.png',m:'제2류 의약품. 더부룩함·속쓰림에. 의약품 코너에서, 등록판매자가 있는 시간에 살 수 있어요.'},
@@ -442,10 +451,11 @@ const SHOP=[
 {id:'megu',n:'메구리즘 온열 안대',jp:'めぐりズム',s:'donki',ph:'めぐり',m:'비행기에서 쓰기 좋아요.',rec:1}];
 let got={},sf='all';try{got=JSON.parse(localStorage.getItem('tk-shop')||'{}')}catch(_){}
 const shopEl=document.getElementById('shop');
-const FIL=[['all','전체'],['conv','편의점'],['donki','돈키호테'],['todo','아직 안 산 것']];
+const FIL=[['all','전체'],['conv','편의점'],['donki','돈키호테'],['wear','옷 (GU·유니클로)'],['todo','아직 안 산 것']];
 const chk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
 function renderShop(){
- const list=SHOP.filter(x=>sf==='all'||(sf==='conv'&&CONV.includes(x.s))||(sf==='donki'&&x.s==='donki')||(sf==='todo'&&!got[x.id]));
+ const list=SHOP.filter(x=>sf==='all'||(sf==='conv'&&CONV.includes(x.s))||(sf==='donki'&&x.s==='donki')||(sf==='wear'&&WEAR.includes(x.s))||(sf==='todo'&&!got[x.id]));
+ const groups=[['먹거리 · 생활용품',list.filter(x=>!WEAR.includes(x.s))],['옷 · GU · 유니클로',list.filter(x=>WEAR.includes(x.s))]].filter(g=>g[1].length);
  const ok=SHOP.filter(x=>got[x.id]).length;
  document.getElementById('shopTop').innerHTML=`<div class="shophead"><h2>편의점 · 돈키호테</h2><span>${ok} / ${SHOP.length}개 샀어요</span></div>
  <div class="prog"><div style="width:${ok/SHOP.length*100}%"></div></div>
@@ -453,12 +463,12 @@ function renderShop(){
  <li>돈키호테는 <b>1일차 21:00</b>에 아메요코 근처 <b>우에노역앞점</b>에서, 못 산 건 3일차 13:30에. 면세는 여권을 챙기고 조건은 계산대에서 확인.</li>
  <li>소스 같은 액체는 위탁수하물에. 사진을 누르면 크게 보여요(점원에게 보여주기).</li></ul>`;
  document.getElementById('shopGrid').innerHTML=`<div class="chips" role="group" aria-label="매장 필터">${FIL.map(([k,l])=>`<button data-f="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div>
- <div class="sgrid">${list.map(x=>{const [sn,sc]=ST[x.s];return `<article class="it${got[x.id]?' done':''}">
+ ${groups.map(([gt,gl])=>`<h3 class="gtitle">${gt} <span>${gl.length}</span>${gt.startsWith('옷')?'<small>2일차 17:10 긴자 유니클로·GU</small>':''}</h3><div class="sgrid">${gl.map(x=>{const [sn,sc]=ST[x.s];return `<article class="it${got[x.id]?' done':''}">
   ${x.img?`<button class="img" data-z="${x.id}" aria-label="${x.n} 사진 크게 보기"><img src="images/shopping/${x.img}" alt="${x.n}" loading="lazy"></button>`
    :`<div class="ph" style="background:${sc}">${x.ph}<small>추천 · 사진 없음</small></div>`}
   <button class="got" data-g="${x.id}" aria-pressed="${!!got[x.id]}" aria-label="${x.n} 샀어요">${chk}</button>
   <div class="b"><span class="sb" style="background:${sc}">${sn}</span><h4>${x.n}</h4><div class="jp">${x.jp}</div>
-  ${x.p?`<div class="pr">${x.p}</div>`:''}<p class="m">${x.m}</p></div></article>`}).join('')||'<p style="color:var(--sub)">다 샀어요!</p>'}</div>`;
+  ${x.p?`<div class="pr">${x.p}</div>`:''}<p class="m">${x.m}</p></div></article>`}).join('')}</div>`).join('')||'<p style="color:var(--sub)">다 샀어요!</p>'}`;
 }
 renderShop();
 shopEl.addEventListener('click',e=>{const f=e.target.closest('[data-f]'),g=e.target.closest('[data-g]'),z=e.target.closest('[data-z]');
