@@ -68,6 +68,7 @@ main{padding:0 16px}
 .check{list-style:none;padding:0!important}
 .check label{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;border-bottom:1px solid var(--line)}
 .check input{width:20px;height:20px;accent-color:var(--red)}
+.check small{display:block;font-size:13px;color:var(--sub);line-height:1.4;margin-top:1px}.check label{padding:6px 0}.lhead{grid-column:1/-1}
 .check input:checked+span{text-decoration:line-through;color:var(--sub)}
 .prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 10px}.prog div{height:100%;background:var(--red);transition:width .3s}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--sub);font-weight:600}
@@ -369,18 +370,26 @@ document.getElementById('move').innerHTML=`
  <div class="r"><i>B</i><div><b>게이세이 액세스 특급·특급</b> <span class="pill">약 60~75분</span><span class="pill">1,000엔대</span><br><span style="color:var(--sub);font-size:14px">저렴하지만 일반 열차라 캐리어 들고 서서 갈 수도 있어요.</span></div></div></div>
  <p style="margin:6px 0 0;font-size:14px">제2터미널(T2) 먼저 정차 → 제1터미널(T1). 항공권의 터미널을 꼭 확인하세요.</p></div>`;
 
+const PACK=[
+['서류 · 돈',[['여권','유효기간 넉넉한지 확인. 사본·사진도 휴대폰에'],['항공권 e-티켓','12/30 20:00 나리타 → 인천, 터미널 확인'],['Visit Japan Web QR','출발 전에 입국심사·세관 정보 등록하고 QR 캡처'],['호텔 예약 확인서','미츠이 가든 호텔 우에노'],['엔화 현금','작은 식당·시장은 현금만 받는 곳이 있어요'],['트래블카드 · 해외결제 카드','트래블월렛/트래블로그 등. 카드 두 장 이상'],['교통카드 (Suica 등)','아이폰은 지갑 앱 Suica 가능'],['여행자 보험','출발 전 가입']]],
+['전자기기',[['휴대폰 · 충전기 · 케이블',''],['돼지코 (A타입 어댑터)','일본은 110V 납작한 11자 콘센트예요'],['보조배터리','위탁수하물 금지, 기내에만'],['eSIM · 유심 · 포켓와이파이','도착하자마자 지도 써야 해요'],['멀티탭 (소형)','호텔 콘센트가 적을 때'],['이어폰','']]],
+['옷 (12월 말 도쿄)',[['따뜻한 겉옷 (패딩·코트)','낮 10도 안팎, 아침저녁 0~5도. 건조하고 맑은 날이 많아요'],['히트텍 · 내복',''],['목도리 · 장갑',''],['편한 운동화','하루 2만 보 가까이 걸어요'],['잠옷 · 속옷 · 양말 3일치','호텔 잠옷이 있는지 확인'],['가벼운 실내용 옷','실내는 난방이 강해서 겹쳐 입기 좋게']]],
+['세면 · 화장품 · 약',[['기초화장품 · 클렌징','호텔에 샴푸·바디워시는 있는 편'],['립밤 · 핸드크림','겨울 도쿄는 많이 건조해요'],['상비약','소화제, 진통제, 감기약, 밴드'],['렌즈 · 안경 · 렌즈 용품',''],['마스크','기내·사람 많은 곳']]],
+['있으면 편한 것',[['에코백 (접이식)','일본은 비닐봉지가 유료예요'],['동전지갑','동전이 금방 쌓여요'],['손수건','손 말리는 기계가 없는 화장실이 많아요'],['보조가방 · 접이식 캐리어','쇼핑 짐이 늘어나요'],['지퍼백','소스·액체 쇼핑템 포장'],['접이식 우산','']]]];
 const CHECK=[
 ['다이어리·문구',['내년 다이어리 (이토야에서 비교)','벽걸이·탁상 달력','다이어리 리필 속지 (무인양품)','스티커·마스킹테이프 (로프트)','펜·만년필 잉크 (이토야)']],
 ['치이카와',['야마시로야 치이카와 굿즈','치이카와 인형 키링','치이카와 과자 (선물용)']],
 ['먹거리 선물',['긴자 기무라야 단팥빵','513BAKERY 빵','말차 과자 (세이버 더 말차·공항)']],
 ['출발 전 준비',['스카이라이너 예매','몬자 모헤지·긴하치 예약','Suica / 트래블카드 충전','호텔에 짐 보관 문의']]];
 let done={};try{done=JSON.parse(localStorage.getItem('tk-check')||'{}')}catch(_){}
-const renderList=()=>{let all=0,ok=0;
- document.getElementById('list').innerHTML=CHECK.map(([g,xs])=>`<div class="sec"><h3>${g}</h3><ul class="check">${xs.map(x=>{all++;const c=!!done[x];if(c)ok++;
+const head=(t,ok,all,note)=>`<div class="sec lhead"><h3>${t} ${ok}/${all}</h3><div class="prog"><div style="width:${all?ok/all*100:0}%"></div></div><p style="margin:0;font-size:14px;color:var(--sub)">${note}</p></div>`;
+const renderList=()=>{let all=0,ok=0,pa=0,po=0;
+ const pk=PACK.map(([g,xs])=>`<div class="sec"><h3>${g}</h3><ul class="check">${xs.map(([x,n])=>{pa++;const c=!!done[x];if(c)po++;
+ return `<li><label><input type="checkbox" data-k="${x}" ${c?'checked':''}><span>${x}${n?`<small>${n}</small>`:''}</span></label></li>`}).join('')}</ul></div>`).join('');
+ const sh=CHECK.map(([g,xs])=>`<div class="sec"><h3>${g}</h3><ul class="check">${xs.map(x=>{all++;const c=!!done[x];if(c)ok++;
  return `<li><label><input type="checkbox" data-k="${x}" ${c?'checked':''}><span>${x}</span></label></li>`}).join('')}</ul></div>`).join('');
- const s=document.createElement('div');s.className='sec';s.style.gridColumn='1/-1';
- s.innerHTML=`<h3>쇼핑 체크리스트 ${ok}/${all}</h3><div class="prog"><div style="width:${all?ok/all*100:0}%"></div></div><p style="margin:0;font-size:14px;color:var(--sub)">체크한 항목은 이 기기에 저장돼요.</p>`;
- document.getElementById('list').prepend(s)};
+ document.getElementById('list').innerHTML=head('여행 준비물',po,pa,'짐 쌀 때 하나씩 체크하세요. 체크한 항목은 이 기기에 저장돼요.')+pk+head('쇼핑 · 예약 체크리스트',ok,all,'문구·치이카와·선물과 출발 전 예약. 편의점·돈키호테·옷은 쇼핑 탭에 있어요.')+sh;
+};
 renderList();
 document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;done[k]=e.target.checked;
  try{localStorage.setItem('tk-check',JSON.stringify(done))}catch(_){}renderList()});
