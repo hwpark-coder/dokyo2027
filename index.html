@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>도쿄 2박 3일 일정</title>
-<meta name="claude:search" content="도쿄 2박 3일 연말 여행 일정을 모바일 여행 앱처럼 보여주는 페이지. 날짜 탭을 누르면 지도에 번호 핀과 점선 동선이 그려지고, 핀이나 아래 장소 카드를 누르면 서로 연동되어 확대된다. 교통편, 쇼핑 체크리스트도 있으며 트리플이나 여행 플래너 앱의 지도 일정 화면과 비슷하다.">
+<meta name="claude:search" content="도쿄 2박 3일 연말 여행 일정을 모바일 여행 앱처럼 보여주는 페이지. 날짜 탭을 누르면 지도에 번호 핀과 점선 동선이 그려지고, 핀이나 아래 장소 카드를 누르면 서로 연동되어 확대된다. 교통편, 사진이 있는 편의점·돈키호테 쇼핑 리스트와 체크리스트도 있으며 트리플이나 여행 플래너 앱의 지도 일정 화면과 비슷하다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
@@ -78,6 +78,34 @@ nav.bot button{flex:1;border:0;background:none;color:var(--sub);font:600 13px Pr
 nav.bot button svg{width:22px;height:22px}
 nav.bot button[aria-current=true]{color:var(--red)}
 .foot{font-size:13px;color:var(--sub);padding:4px 2px 20px}
+.shophead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:6px 0 10px}
+.shophead h2{font-size:24px;line-height:1.2;margin:0}.shophead span{color:var(--sub);font-size:14px;white-space:nowrap}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:600 14px Pretendard,sans-serif;min-height:40px;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;position:relative;display:flex;flex-direction:column}
+.it .img{aspect-ratio:1;background:#fff;border:0;padding:0;cursor:zoom-in;display:block;width:100%}
+.it .img img{width:100%;height:100%;object-fit:cover;display:block}
+.it .ph{aspect-ratio:1;display:grid;place-items:center;font:800 24px/1.1 "Hiragino Sans","Yu Gothic",Pretendard,sans-serif;color:#fff;text-align:center;padding:10px}
+.it .ph small{display:block;font:600 11px Pretendard,sans-serif;opacity:.85;margin-top:6px}
+.it .b{padding:10px 12px 12px;flex:1}
+.it h4{margin:2px 0 0;font-size:15px;line-height:1.3}
+.it .jp{font-size:12px;color:var(--sub)}
+.it .m{font-size:13px;color:var(--sub);margin:4px 0 0}
+.it .pr{font-size:13px;font-weight:700;margin-top:4px;white-space:nowrap}
+.sb{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;margin:0 3px 2px 0;color:#fff;white-space:nowrap}
+.got{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.got svg{width:20px;height:20px;opacity:.55}
+.it.done .got{background:var(--red)}.it.done .got svg{opacity:1}
+.it.done .img img,.it.done .ph{opacity:.4}.it.done h4{text-decoration:line-through;color:var(--sub)}
+.tips{font-size:14px;margin:0 0 12px;padding-left:18px;color:var(--sub)}.tips li{margin:2px 0}
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(92vw,560px)}
+dialog.lb::backdrop{background:rgba(0,0,0,.75)}
+dialog.lb img{width:100%;border-radius:14px;display:block}
+dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
+@media(min-width:700px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mapcol{padding:0 16px}
 .mapwrap{position:relative;isolation:isolate;z-index:0;height:min(52vh,440px);border-radius:20px;overflow:hidden;border:1px solid var(--line);background:light-dark(#eceee9,#17191b)}
 #map{position:absolute;inset:0;background:transparent;font-family:inherit}
@@ -143,6 +171,8 @@ nav.bot button[aria-current=true]{color:var(--red)}
 
 <main id="move" class="pg" hidden></main>
 <main id="list" class="pg" hidden></main>
+<main id="shop" class="pg" hidden></main>
+<dialog class="lb" id="lb"><img id="lbimg" alt=""><p id="lbcap"></p></dialog>
 <main id="info" class="pg" hidden></main>
 <p class="foot" style="padding:0 18px 24px">연말(12/29~12/31)엔 식당·상점이 단축 영업하거나 쉬는 곳이 많아요. <b>확인</b> 표시가 붙은 곳은 출발 전 구글맵·공식 SNS로 영업 여부를 한 번 더 확인하세요.</p>
 </div>
@@ -192,7 +222,7 @@ const DAYS=[
  ['10:40','move','우에노 공원 산책','미술관 앞에서 공원을 가로질러 동쪽(벤텐도·시노바즈 연못 쪽)으로.','上野恩賜公園'],
  ['11:00','food','세이버 더 말차','우에노 공원 동쪽의 조용한 말차 카페(월요일 휴무라 30일에 배치). 우에노코엔 16-25.','Savor the Matcha 上野',['확인']],
  ['12:30','food','라멘 카모토네기 우에노 오카치마치 본점','오리·파 육수 라멘으로 마지막 점심.','鴨to葱 御徒町',['확인']],
- ['13:30','shop','마지막 쇼핑: 아메요코 · 야마시로야','첫날 못 산 치이카와 굿즈, 드럭스토어·과자 선물 정리.','ヤマシロヤ 上野'],
+ ['13:30','shop','마지막 쇼핑: 아메요코 · 돈키호테 · 야마시로야','쇼핑 탭의 돈키호테 리스트(간 영양제·안약·오이 소스 등)는 아메요코 근처 돈키호테 우에노역앞점에서. 치이카와 굿즈도 마지막으로 정리.','ドン・キホーテ 上野駅前店'],
  ['15:30','move','호텔에서 짐 찾기','게이세이 우에노역까지 도보 약 8분. 엘리베이터 있는 입구 이용.','京成上野駅'],
  ['16:00','move','스카이라이너 → 나리타 공항','게이세이 우에노 → 나리타 공항 약 45분(2터미널 먼저, 그다음 1터미널). 지정석이라 미리 예매 추천.','京成上野駅 スカイライナー',['pick']],
  ['17:00','see','나리타 공항 도착 · 체크인','항공사 터미널 확인(대한항공·아시아나 T1, 그 외는 항공권 확인). 면세점에서 남은 엔화 쓰기.','成田国際空港'],
@@ -205,7 +235,7 @@ const LL={'京成金町駅':[35.7685,139.8703],'三井ガーデンホテル上�
 '513BAKERY 東京築地本店':[35.6697,139.7736],'歌舞伎座':[35.6694,139.7678],'銀座 伊東屋 本店':[35.6720,139.7670],'つじ田 銀座':[35.6705,139.7633],
 'マロニエゲート銀座 ロフト':[35.6747,139.7668],'無印良品 銀座':[35.6728,139.7654],'DOLCE TACUBO GINZA':[35.6700,139.7658],'ユニクロ 銀座店':[35.6695,139.7646],
 '銀座 Ginhachi':[35.6712,139.7662],'銀座 蔦屋書店':[35.6698,139.7638],'六本木駅':[35.6628,139.7314],'森美術館':[35.6604,139.7292],'上野駅':[35.7138,139.7770],'いりやプラスカフェ':[35.7215,139.7850],
-'上野恩賜公園':[35.7150,139.7730],'国立西洋美術館':[35.7155,139.7758],'Savor the Matcha 上野':[35.7118,139.7722],'鴨to葱 御徒町':[35.7078,139.7740],'京成上野駅':[35.7113,139.7737],
+'上野恩賜公園':[35.7150,139.7730],'国立西洋美術館':[35.7155,139.7758],'Savor the Matcha 上野':[35.7118,139.7722],'鴨to葱 御徒町':[35.7078,139.7740],'京成上野駅':[35.7113,139.7737],'ドン・キホーテ 上野駅前店':[35.7093,139.7738],
 '京成上野駅 スカイライナー':[35.7111,139.7733],'成田国際空港':[35.7720,140.3929]};
 const FAR=new Set(['成田国際空港']);
 const KIND={food:['k-food','맛집·카페'],shop:['k-shop','쇼핑'],see:['k-see','구경'],move:['k-move','이동']};
@@ -361,8 +391,56 @@ ${STATUS.map(([a,b,o])=>`<tr><td>${a}</td><td class="${o?'ok':'no'}">${b}</td></
  <li>12:30 더 마차 도쿄 미야시타 파크</li><li>14:15 시부야 → 우에노 긴자선 (약 30분)</li><li>15:00 짐 찾기 → 16:00 스카이라이너</li></ol>
  <div class="alt">이 경우 세이버 더 말차·카모토네기·아메요코 마지막 쇼핑은 빠져요. 이동만 1시간이라 쇼핑 시간이 짧아지는 게 단점.</div></div>`;
 
+
+// ---- 편의점·돈키호테 쇼핑 ----
+const ST={seven:['세븐일레븐','#e4572e'],famima:['패밀리마트','#0a8f4b'],lawson:['로손','#1b63c6'],conv:['편의점·마트','#6b6f76'],donki:['돈키호테','#d9a400']};
+const CONV=['seven','famima','lawson','conv'];
+const SHOP=[
+{id:'natto',n:'낫토 김밥',jp:'納豆 手巻寿司',s:'lawson',img:'natto-roll.jpg',p:'214엔 (사진 기준)',m:'로손 김밥 코너. 아침이나 간식으로.'},
+{id:'mochi',n:'모찌뿌요',jp:'もちぷよ',s:'lawson',img:'mochipuyo.jpg',p:'119엔 (사진 기준)',m:'Uchi Café 디저트. 쫀득한 빵 속 홋카이도 생크림, 냉장 코너.'},
+{id:'souffle',n:'수플레 푸딩',jp:'スフレ・プリン',s:'famima',img:'souffle-pudding.jpg',p:'278엔 (사진 기준)',m:'위는 수플레, 아래는 푸딩. 시즌에 따라 없을 수 있어요.'},
+{id:'moko',n:'몽고탄멘 나카모토 컵라면',jp:'蒙古タンメン中本',s:'seven',img:'moko-tanmen.jpg',m:'세븐일레븐 PB. 꽤 매워요. 선물용으로 여러 개.'},
+{id:'brulee',n:'오하요 브륄레 아이스크림',jp:'OHAYO BRULEE',s:'conv',img:'ohayo-brulee.jpg',m:'편의점 아이스크림 냉동고. 호텔에 돌아가서 먹기.'},
+{id:'jersey',n:'저지 우유 푸딩',jp:'ジャージー牛乳プリン',s:'conv',img:'jersey-pudding.jpg',m:'오하요 푸딩. 편의점·마트 냉장 코너.'},
+{id:'hepa',n:'헤파리제 플러스 II (간 영양제)',jp:'ヘパリーゼプラスII',s:'donki',img:'hepalyse.png',m:'제3류 의약품. 돈키호테·드럭스토어 의약품 코너.'},
+{id:'rohto',n:'로토 C큐브 쿨 안약',jp:'ロート Cキューブ クール',s:'donki',img:'rohto-c3.jpg',m:'콘택트렌즈 끼고도 쓰는 안약. 드럭스토어에도 있어요.'},
+{id:'kyuri',n:'오이 탕탕이 소스',jp:'くばら きゅうりのうまたれ',s:'donki',img:'kyuri-umatare.jpg',m:'참기름 소금 양념. 액체라 위탁수하물에 넣기.'},
+{id:'tamago',n:'계란 샌드위치',jp:'たまごサンド',s:'seven',ph:'たまご',m:'세븐일레븐 대표 메뉴.',rec:1},
+{id:'famichiki',n:'패미치키',jp:'ファミチキ',s:'famima',ph:'ファミチキ',m:'계산대 옆 핫스낵. 따뜻할 때 바로.',rec:1},
+{id:'karaage',n:'카라아게군',jp:'からあげクン',s:'lawson',ph:'からあげ',m:'로손 계산대 핫스낵.',rec:1},
+{id:'konjac',n:'곤약젤리',jp:'蒟蒻畑',s:'donki',ph:'蒟蒻',m:'파우치형. 맛별로 골라 담기.',rec:1},
+{id:'kitkat',n:'킷캣 일본 한정 맛',jp:'キットカット',s:'donki',ph:'KitKat',m:'말차 등 한정 맛. 선물용 대용량.',rec:1},
+{id:'kyusoku',n:'휴족시간',jp:'休足時間',s:'donki',ph:'休足',m:'많이 걸은 날 밤에 다리에.',rec:1},
+{id:'megu',n:'메구리즘 온열 안대',jp:'めぐりズム',s:'donki',ph:'めぐり',m:'비행기에서 쓰기 좋아요.',rec:1}];
+let got={},sf='all';try{got=JSON.parse(localStorage.getItem('tk-shop')||'{}')}catch(_){}
+const shopEl=document.getElementById('shop');
+const FIL=[['all','전체'],['conv','편의점'],['donki','돈키호테'],['todo','아직 안 산 것']];
+const chk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
+function renderShop(){
+ const list=SHOP.filter(x=>sf==='all'||(sf==='conv'&&CONV.includes(x.s))||(sf==='donki'&&x.s==='donki')||(sf==='todo'&&!got[x.id]));
+ const ok=SHOP.filter(x=>got[x.id]).length;
+ shopEl.innerHTML=`<div class="shophead"><h2>편의점 · 돈키호테</h2><span>${ok} / ${SHOP.length}개 샀어요</span></div>
+ <div class="prog"><div style="width:${ok/SHOP.length*100}%"></div></div>
+ <ul class="tips"><li>편의점은 연말에도 대부분 24시간 영업해요. 디저트·아이스크림은 숙소 앞 편의점에서 밤에.</li>
+ <li>돈키호테는 3일차 13:30, 아메요코 근처 <b>우에노역앞점</b>에서. 면세는 여권을 챙기고 조건은 계산대에서 확인.</li>
+ <li>소스 같은 액체는 위탁수하물에. 사진을 누르면 크게 보여요(점원에게 보여주기).</li></ul>
+ <div class="chips" role="group" aria-label="매장 필터">${FIL.map(([k,l])=>`<button data-f="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div>
+ <div class="sgrid">${list.map(x=>{const [sn,sc]=ST[x.s];return `<article class="it${got[x.id]?' done':''}">
+  ${x.img?`<button class="img" data-z="${x.id}" aria-label="${x.n} 사진 크게 보기"><img src="images/shopping/${x.img}" alt="${x.n}" loading="lazy"></button>`
+   :`<div class="ph" style="background:${sc}">${x.ph}<small>추천 · 사진 없음</small></div>`}
+  <button class="got" data-g="${x.id}" aria-pressed="${!!got[x.id]}" aria-label="${x.n} 샀어요">${chk}</button>
+  <div class="b"><span class="sb" style="background:${sc}">${sn}</span><h4>${x.n}</h4><div class="jp">${x.jp}</div>
+  ${x.p?`<div class="pr">${x.p}</div>`:''}<p class="m">${x.m}</p></div></article>`}).join('')||'<p style="color:var(--sub)">다 샀어요!</p>'}</div>`;
+}
+renderShop();
+shopEl.addEventListener('click',e=>{const f=e.target.closest('[data-f]'),g=e.target.closest('[data-g]'),z=e.target.closest('[data-z]');
+ if(f){sf=f.dataset.f;renderShop()}
+ if(g){got[g.dataset.g]=!got[g.dataset.g];try{localStorage.setItem('tk-shop',JSON.stringify(got))}catch(_){}renderShop()}
+ if(z){const x=SHOP.find(i=>i.id===z.dataset.z),lb=document.getElementById('lb');document.getElementById('lbimg').src='images/shopping/'+x.img;document.getElementById('lbimg').alt=x.n;
+  document.getElementById('lbcap').textContent=x.jp;try{lb.showModal()}catch(_){lb.setAttribute('open','')}}});
+document.getElementById('lb').addEventListener('click',e=>e.currentTarget.close());
 const NAV=[['plan','일정','<path d="M4 6h16M4 12h16M4 18h10"/>'],['move','교통','<path d="M6 17V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11M6 12h12M8 21l1-4M16 21l-1-4"/>'],
-['list','체크리스트','<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],['info','추천·정보','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+['shop','쇼핑','<path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0"/>'],['list','체크','<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],['info','추천·정보','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
 const bot=document.getElementById('botnav');
 bot.innerHTML=NAV.map(([id,l,p],i)=>`<button data-p="${id}" aria-current="${!i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${p}</svg>${l}</button>`).join('');
 const show=id=>{document.querySelectorAll('.pg').forEach(p=>{const on=p.id===id;p.hidden=!on;p.classList.toggle('on',on)});
