@@ -244,7 +244,7 @@ if(window.L){
  [['우에노',35.7160,139.7790],['긴자',35.6730,139.7610],['츠키지',35.6655,139.7745],['롯폰기',35.6640,139.7290],['도쿄역',35.6825,139.7690],['가나마치',35.7705,139.8725],['아키하바라',35.6990,139.7760],['신바시',35.6650,139.7560],['이리야',35.7228,139.7860],['시부야',35.6580,139.7040],['신주쿠',35.6896,139.7030],['도쿄만',35.6200,139.7900],['스미다강',35.7280,139.8050]].forEach(([t,a,b])=>
   L.marker([a,b],{interactive:false,keyboard:false,icon:L.divIcon({className:'',html:`<span class="stlbl">${t}</span>`,iconSize:null,iconAnchor:[-4,8]})}).addTo(base));
  const schem=document.getElementById('schem');schem.hidden=false;
- const tiles=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap © CARTO'});
+ const tiles=L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxZoom:18,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">지리원타일 (国土地理院)</a>'});
  tiles.once('tileload',()=>{map.removeLayer(base);schem.hidden=true});tiles.addTo(map);
  // 숙소 핀
  L.marker(LL['三井ガーデンホテル上野'],{zIndexOffset:900,icon:L.divIcon({className:'',html:'<div class="pin home">H</div>',iconSize:[30,30],iconAnchor:[15,15]})})
