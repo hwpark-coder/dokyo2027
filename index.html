@@ -104,6 +104,22 @@ dialog.lb{border:0;padding:0;background:transparent;max-width:min(92vw,560px)}
 dialog.lb::backdrop{background:rgba(0,0,0,.75)}
 dialog.lb img{width:100%;border-radius:14px;display:block}
 dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
+.sec.my h3{display:flex;justify-content:space-between;align-items:baseline}.sec.my h3 span{font-size:14px;color:var(--sub);font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 13px;font:600 13px Pretendard,sans-serif;min-height:36px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.myform{display:flex;gap:8px}
+#myin{flex:1;min-width:0;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:16px Pretendard,sans-serif;background:light-dark(#f5f7fa,#202226);color:var(--ink)}
+.addbtn{flex:none;min-height:46px;padding:0 20px;border:0;border-radius:12px;background:var(--red);color:#fff;font:700 15px Pretendard,sans-serif;cursor:pointer}
+.myl{list-style:none;margin:8px 0 0;padding:0}
+.myl li{display:flex;align-items:center;gap:8px;min-height:48px;border-bottom:1px solid var(--line)}.myl li:last-child{border-bottom:0}
+.myl label{flex:1;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:15px}
+.myl input{flex:none;width:20px;height:20px;accent-color:var(--red)}
+.myl li.done label span{text-decoration:line-through;color:var(--sub)}
+.del{flex:none;width:40px;height:40px;border:0;background:none;color:var(--sub);font-size:20px;line-height:1;cursor:pointer;border-radius:50%}.del:hover{background:var(--bg)}
+.myl .empty{color:var(--sub);font-size:14px;border:0}
+.undo{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--sub);margin-top:6px;background:var(--bg);border-radius:10px;padding:2px 4px 2px 12px}
+.undo button{border:0;background:none;color:var(--teal);font:700 13px Pretendard,sans-serif;cursor:pointer;min-height:36px;padding:0 10px}
 @media(min-width:700px){.sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:960px){.sgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .mapcol{padding:0 16px}
@@ -171,7 +187,13 @@ dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
 
 <main id="move" class="pg" hidden></main>
 <main id="list" class="pg" hidden></main>
-<main id="shop" class="pg" hidden></main>
+<main id="shop" class="pg" hidden><div id="shopTop"></div>
+<section class="sec my" id="mylist" aria-label="직접 추가하는 쇼핑 리스트">
+ <h3>내가 추가한 살 것 <span id="mycount"></span></h3>
+ <div class="seg" role="group" aria-label="어디서 살지" id="myseg"></div>
+ <form class="myform" id="myform"><input id="myin" type="text" placeholder="사고 싶은 것 적기" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="사고 싶은 것"><button class="addbtn" type="submit">추가</button></form>
+ <ul class="myl" id="myl"></ul><div id="myundo"></div>
+</section><div id="shopGrid"></div></main>
 <dialog class="lb" id="lb"><img id="lbimg" alt=""><p id="lbcap"></p></dialog>
 <main id="info" class="pg" hidden></main>
 <p class="foot" style="padding:0 18px 24px">연말(12/29~12/31)엔 식당·상점이 단축 영업하거나 쉬는 곳이 많아요. <b>확인</b> 표시가 붙은 곳은 출발 전 구글맵·공식 SNS로 영업 여부를 한 번 더 확인하세요.</p>
@@ -425,12 +447,12 @@ const chk='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 function renderShop(){
  const list=SHOP.filter(x=>sf==='all'||(sf==='conv'&&CONV.includes(x.s))||(sf==='donki'&&x.s==='donki')||(sf==='todo'&&!got[x.id]));
  const ok=SHOP.filter(x=>got[x.id]).length;
- shopEl.innerHTML=`<div class="shophead"><h2>편의점 · 돈키호테</h2><span>${ok} / ${SHOP.length}개 샀어요</span></div>
+ document.getElementById('shopTop').innerHTML=`<div class="shophead"><h2>편의점 · 돈키호테</h2><span>${ok} / ${SHOP.length}개 샀어요</span></div>
  <div class="prog"><div style="width:${ok/SHOP.length*100}%"></div></div>
  <ul class="tips"><li>편의점은 연말에도 대부분 24시간 영업해요. 디저트·아이스크림은 숙소 앞 편의점에서 밤에.</li>
  <li>돈키호테는 <b>1일차 21:00</b>에 아메요코 근처 <b>우에노역앞점</b>에서, 못 산 건 3일차 13:30에. 면세는 여권을 챙기고 조건은 계산대에서 확인.</li>
- <li>소스 같은 액체는 위탁수하물에. 사진을 누르면 크게 보여요(점원에게 보여주기).</li></ul>
- <div class="chips" role="group" aria-label="매장 필터">${FIL.map(([k,l])=>`<button data-f="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div>
+ <li>소스 같은 액체는 위탁수하물에. 사진을 누르면 크게 보여요(점원에게 보여주기).</li></ul>`;
+ document.getElementById('shopGrid').innerHTML=`<div class="chips" role="group" aria-label="매장 필터">${FIL.map(([k,l])=>`<button data-f="${k}" aria-pressed="${sf===k}">${l}</button>`).join('')}</div>
  <div class="sgrid">${list.map(x=>{const [sn,sc]=ST[x.s];return `<article class="it${got[x.id]?' done':''}">
   ${x.img?`<button class="img" data-z="${x.id}" aria-label="${x.n} 사진 크게 보기"><img src="images/shopping/${x.img}" alt="${x.n}" loading="lazy"></button>`
    :`<div class="ph" style="background:${sc}">${x.ph}<small>추천 · 사진 없음</small></div>`}
@@ -445,6 +467,28 @@ shopEl.addEventListener('click',e=>{const f=e.target.closest('[data-f]'),g=e.tar
  if(z){const x=SHOP.find(i=>i.id===z.dataset.z),lb=document.getElementById('lb');document.getElementById('lbimg').src='images/shopping/'+x.img;document.getElementById('lbimg').alt=x.n;
   document.getElementById('lbcap').textContent=x.jp;try{lb.showModal()}catch(_){lb.setAttribute('open','')}}});
 document.getElementById('lb').addEventListener('click',e=>e.currentTarget.close());
+// ---- 직접 추가하는 리스트 ----
+const MS={donki:['돈키호테','#d9a400'],conv:['편의점','#1b63c6'],etc:['기타','#6b6f76']};
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let my=[],ms='donki',lastDel=null;
+try{const v=JSON.parse(localStorage.getItem('tk-my')||'[]');if(Array.isArray(v))my=v.filter(x=>x&&typeof x.t==='string')}catch(_){}
+const saveMy=()=>{try{localStorage.setItem('tk-my',JSON.stringify(my))}catch(_){}};
+const myl=document.getElementById('myl'),myin=document.getElementById('myin');
+function renderMy(){
+ document.getElementById('myseg').innerHTML=Object.entries(MS).map(([k,[l]])=>`<button type="button" data-ms="${k}" aria-pressed="${ms===k}">${l}</button>`).join('');
+ myl.innerHTML=my.length?my.map(x=>{const [l,c]=MS[x.s]||MS.etc;return `<li class="${x.d?'done':''}"><label><input type="checkbox" data-mc="${esc(x.id)}" ${x.d?'checked':''}><span>${esc(x.t)}</span></label><span class="sb" style="background:${c}">${l}</span><button type="button" class="del" data-md="${esc(x.id)}" aria-label="${esc(x.t)} 삭제">×</button></li>`}).join('')
+  :'<li class="empty">아직 없어요. 위에 적고 추가를 눌러 보세요.</li>';
+ const dn=my.filter(x=>x.d).length;document.getElementById('mycount').textContent=my.length?`${dn} / ${my.length}개 샀어요`:'';
+ document.getElementById('myundo').innerHTML=lastDel?`<div class="undo"><span>‘${esc(lastDel.x.t)}’ 삭제했어요</span><button type="button" data-mu="1">되돌리기</button></div>`:'';
+}
+renderMy();
+document.getElementById('myform').addEventListener('submit',e=>{e.preventDefault();const t=myin.value.trim();if(!t)return;
+ my.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),t,s:ms,d:false});lastDel=null;saveMy();renderMy();myin.value='';myin.focus()});
+document.getElementById('mylist').addEventListener('click',e=>{const sg=e.target.closest('[data-ms]'),dl=e.target.closest('[data-md]'),un=e.target.closest('[data-mu]');
+ if(sg){ms=sg.dataset.ms;renderMy();myin.focus()}
+ if(dl){const i=my.findIndex(x=>x.id===dl.dataset.md);if(i>-1){lastDel={x:my[i],i};my.splice(i,1);saveMy();renderMy()}}
+ if(un&&lastDel){my.splice(Math.min(lastDel.i,my.length),0,lastDel.x);lastDel=null;saveMy();renderMy()}});
+myl.addEventListener('change',e=>{const c=e.target.closest('[data-mc]');if(!c)return;const x=my.find(i=>i.id===c.dataset.mc);if(x){x.d=c.checked;saveMy();renderMy()}});
 const NAV=[['plan','일정','<path d="M4 6h16M4 12h16M4 18h10"/>'],['move','교통','<path d="M6 17V6a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v11M6 12h12M8 21l1-4M16 21l-1-4"/>'],
 ['shop','쇼핑','<path d="M6 7h12l-1 13H7L6 7zM9 7a3 3 0 0 1 6 0"/>'],['list','체크','<path d="M9 6h11M9 12h11M9 18h11M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'],['info','추천·정보','<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
 const bot=document.getElementById('botnav');
