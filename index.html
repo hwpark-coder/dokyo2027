@@ -29,6 +29,8 @@ header{padding:20px 16px 8px}
 .hero h1{font-size:32px;line-height:1.08;margin:4px 0 10px;text-wrap:balance;word-break:keep-all}
 body{word-break:keep-all;overflow-wrap:anywhere}
 .dday{display:inline-block;background:#fff;color:var(--red);font-weight:800;border-radius:999px;padding:3px 12px;font-size:14px}
+.fl{display:grid;gap:2px;margin-top:12px;font-size:13px;position:relative;z-index:1;line-height:1.45}.fl b{margin-right:4px}.fl u{text-decoration-thickness:2px}
+.fl+.stay{margin-top:10px}
 .stay{display:flex;gap:10px;align-items:center;margin-top:14px;background:rgba(0,0,0,.16);border-radius:14px;padding:10px 12px;font-size:14px;position:relative;z-index:1}
 .stay b{display:block;font-size:15px}
 .tabs{position:sticky;top:0;z-index:1200;background:var(--bg);display:flex;gap:8px;padding:12px 16px;overflow-x:auto;scrollbar-width:none}
@@ -164,9 +166,10 @@ dialog.lb p{color:#fff;text-align:center;margin:10px 0 0;font-weight:700}
 <div class="app">
 <header>
  <div class="hero">
-  <small>2026.12.28 (월) – 12.30 (수) · 2박 3일</small>
+  <small>12.26 (토) 출국 · 우에노 2박 3일 12.28 – 12.30</small>
   <h1>도쿄 연말 여행</h1>
   <span class="dday" id="dday">D-?</span>
+  <div class="fl"><span><b>가는 편</b> 12/26 11:20 인천 T1 → 13:40 나리타 T2 · 파라타항공 WE503</span><span><b>오는 편</b> 12/30 20:00 나리타 <u>T3</u> → 22:40 인천 T1 · 이스타항공 ZE608</span></div>
   <div class="stay"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true" style="position:static;width:22px;opacity:1"><path d="M3 21V8l9-5 9 5v13M9 21v-6h6v6"/></svg>
    <div><b>미츠이 가든 호텔 우에노</b>三井ガーデンホテル上野 · JR 우에노역 바로 앞</div></div>
   <svg viewBox="0 0 160 130" aria-hidden="true"><g fill="#fff"><rect x="18" y="22" width="128" height="12" rx="4"/><rect x="30" y="40" width="104" height="8" rx="3" opacity=".85"/><rect x="40" y="34" width="12" height="96"/><rect x="112" y="34" width="12" height="96"/></g><g fill="#000" opacity=".18"><rect x="48" y="34" width="4" height="96"/><rect x="120" y="34" width="4" height="96"/></g><circle cx="140" cy="10" r="3" fill="#fff" opacity=".7"/><circle cx="12" cy="60" r="2" fill="#fff" opacity=".6"/><circle cx="150" cy="70" r="2" fill="#fff" opacity=".6"/></svg>
@@ -239,7 +242,7 @@ const DAYS=[
  ['21:30','move','롯폰기 → 우에노 (숙소)','히비야선 한 번에 우에노까지 약 25분. 그대로 호텔로.','上野駅'],
  ]},
 {id:'d3',chip:'12/30 수',title:'3일차 · 우에노 한 바퀴 → 나리타',sub:'짐은 호텔에 맡기고 가볍게, 16시 스카이라이너',
- note:'<b>국립서양미술관은 12/28~1/1 연말 휴관</b>이라 이번 여행 중엔 안에 들어갈 수 없어요(1/2 재개관). 대신 아침 산책길에 세계유산 건물 외관을 보도록 넣었어요.<br><b>20:00 출발 = 늦어도 17:30엔 공항 도착.</b> 호텔에서 게이세이 우에노역이 가까워서 짐을 맡기고 우에노 근처만 돌다가 스카이라이너로 가는 게 가장 편해요.',
+ note:'<b>국립서양미술관은 12/28~1/1 연말 휴관</b>이라 이번 여행 중엔 안에 들어갈 수 없어요(1/2 재개관). 대신 아침 산책길에 세계유산 건물 외관을 보도록 넣었어요.<br><b>이스타항공 ZE608 · 20:00 나리타 제3터미널(T3) 출발 → 늦어도 17:30엔 T3 도착.</b> 호텔에서 게이세이 우에노역이 가까워서 짐을 맡기고 우에노 근처만 돌다가 스카이라이너로 가는 게 가장 편해요.',
  items:[
  ['08:30','see','체크아웃 · 짐 맡기기','프런트에 캐리어 보관 후 몸만 나가기. 보관표 꼭 챙기기.','三井ガーデンホテル上野'],
  ['09:00','food','이리야 플러스 카페 · 수플레 팬케이크 아침','히비야선 우에노 → 이리야 1정거장, 또는 도보 15분. 팬케이크는 굽는 데 시간이 걸려요. 오픈 시간·연말 영업 확인.','いりやプラスカフェ',['pick','확인']],
@@ -249,9 +252,10 @@ const DAYS=[
  ['12:30','food','라멘 카모토네기 우에노 오카치마치 본점','오리·파 육수 라멘으로 마지막 점심.','鴨to葱 御徒町',['확인']],
  ['13:30','shop','마지막 쇼핑: 아메요코 · 돈키호테 · 야마시로야','1일차에 못 산 돈키호테 물건(특히 의약품)과 치이카와 굿즈 마지막 정리.','ドン・キホーテ 上野駅前店'],
  ['15:30','move','호텔에서 짐 찾기','게이세이 우에노역까지 도보 약 8분. 엘리베이터 있는 입구 이용.','京成上野駅'],
- ['16:00','move','스카이라이너 → 나리타 공항','게이세이 우에노 → 나리타 공항 약 45분(2터미널 먼저, 그다음 1터미널). 지정석이라 미리 예매 추천.','京成上野駅 スカイライナー',['pick']],
- ['17:00','see','나리타 공항 도착 · 체크인','항공사 터미널 확인(대한항공·아시아나 T1, 그 외는 항공권 확인). 면세점에서 남은 엔화 쓰기.','成田国際空港'],
- ['20:00','move','✈ 인천행 출발','',''],
+ ['16:00','move','스카이라이너 → 나리타 공항','게이세이 우에노 → <b>공항 제2터미널역</b> 하차(약 40분). 지정석이라 미리 예매 추천.','京成上野駅 スカイライナー',['pick']],
+ ['16:45','move','제2터미널역 → 제3터미널 이동','역에서 T3까지 걸어서 약 10~15분(바닥에 육상 트랙처럼 표시된 통로) 또는 무료 셔틀버스. 캐리어가 무거우면 셔틀이 편해요.','成田空港 第3ターミナル'],
+ ['17:00','see','나리타 T3 도착 · 이스타항공 체크인','LCC는 체크인 마감이 빨라요(보통 출발 50분~1시간 전). 체크인 후 면세점에서 남은 엔화 쓰기.','成田空港 第3ターミナル',['pick']],
+ ['20:00','move','✈ 이스타항공 ZE608 인천행 출발','나리타 T3 20:00 → 인천 T1 22:40 도착.',''],
  ]}];
 
 // 대략적인 좌표 (지도 표시용)
@@ -261,8 +265,8 @@ const LL={'京成金町駅':[35.7685,139.8703],'三井ガーデンホテル上�
 'マロニエゲート銀座 ロフト':[35.6747,139.7668],'無印良品 銀座':[35.6728,139.7654],'DOLCE TACUBO GINZA':[35.6700,139.7658],'ユニクロ 銀座店':[35.6695,139.7646],
 '銀座 Ginhachi':[35.6712,139.7662],'銀座 蔦屋書店':[35.6698,139.7638],'六本木駅':[35.6628,139.7314],'森美術館':[35.6604,139.7292],'上野駅':[35.7138,139.7770],'いりやプラスカフェ':[35.7215,139.7850],
 '上野恩賜公園':[35.7150,139.7730],'国立西洋美術館':[35.7155,139.7758],'Savor the Matcha 上野':[35.7118,139.7722],'鴨to葱 御徒町':[35.7078,139.7740],'京成上野駅':[35.7113,139.7737],'ドン・キホーテ 上野駅前店':[35.7093,139.7738],
-'京成上野駅 スカイライナー':[35.7111,139.7733],'成田国際空港':[35.7720,140.3929]};
-const FAR=new Set(['成田国際空港']);
+'京成上野駅 スカイライナー':[35.7111,139.7733],'成田空港 第3ターミナル':[35.7646,140.3866]};
+const FAR=new Set(['成田空港 第3ターミナル']);
 const KIND={food:['k-food','맛집·카페'],shop:['k-shop','쇼핑'],see:['k-see','구경'],move:['k-move','이동']};
 const tagHtml=t=>t==='pick'?'<span class="tag k-pick">필수</span>':'<span class="tag k-new">'+t+'</span>';
 // 각 일자별 지도 포인트(좌표 있는 항목만) 번호 매기기
@@ -352,6 +356,16 @@ tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 drawDay(DAYS[0]);
 
 document.getElementById('move').innerHTML=`
+<div class="sec"><h3>항공편</h3>
+ <div class="route"><div class="r"><i>가</i><div><b>12/26 (토) 파라타항공 WE503</b><br>11:20 인천 T1 → 13:40 나리타 <b>T2</b></div></div>
+ <div class="r"><i>오</i><div><b>12/30 (수) 이스타항공 ZE608</b><br>20:00 나리타 <b>T3</b> → 22:40 인천 T1</div></div></div>
+ <p style="margin:6px 0 0;font-size:14px;color:var(--sub)">가는 편과 오는 편의 나리타 터미널이 달라요. 예약번호는 공개 페이지라 넣지 않았어요. 항공사 앱이나 메일에서 확인하세요.</p></div>
+<div class="sec"><h3>나리타 공항 → 가나마치 (12/26 도착일)</h3>
+ <div class="route"><div class="r"><i>1</i><div>13:40 도착 → 입국심사·짐 찾기 <span class="pill">약 1시간</span></div></div>
+ <div class="r"><i>2</i><div><b>공항 제2·제3터미널역</b>에서 게이세이 <b>액세스 특급</b>(アクセス特急) 탑승 <span class="pill">다카사고까지 약 40분</span></div></div>
+ <div class="r"><i>3</i><div><b>게이세이 다카사고</b>에서 가나마치선 환승 → <b>게이세이 가나마치</b> <span class="pill">약 5분</span></div></div></div>
+ <p style="margin:6px 0 0;font-size:14px"><b>합계 약 1시간, 1,200엔 안팎</b> · 스카이라이너는 다카사고에 서지 않으니 타지 마세요.</p>
+ <div class="alt">액세스 특급이 바로 없으면 게이세이 본선 특급(京成本線 特急)도 다카사고에 서요. 조금 더 걸리지만 더 저렴해요.</div></div>
 <div class="sec"><h3>가나마치 → 호텔 (12/28 오후)</h3>
  <p style="margin:0 0 6px;color:var(--sub);font-size:14px">시티타워 가나마치는 JR·게이세이 가나마치역과 바로 붙어 있어요.</p>
  <div class="route"><div class="r"><i>1</i><div><b>게이세이 가나마치역</b> 탑승 · 가나마치선 <span class="pill">약 5분</span></div></div>
@@ -365,13 +379,13 @@ document.getElementById('move').innerHTML=`
  <li>체크아웃 후 <b>호텔 프런트에 맡기기</b>가 가장 편해요(투숙객 무료 보관이 일반적, 체크인 때 확인).</li>
  <li>대안: 게이세이 우에노역 코인로커 — 대형 캐리어 칸은 빨리 차요.</li>
  <li>15:30에 짐 찾기 → 16:00 스카이라이너. 이동이 짧아 여유가 있어요.</li></ul></div>
-<div class="sec"><h3>우에노 → 나리타 공항 (12/30)</h3>
+<div class="sec"><h3>우에노 → 나리타 공항 T3 (12/30)</h3>
  <div class="route"><div class="r"><i>A</i><div><b>스카이라이너 (추천)</b> 게이세이 우에노 → 공항 <span class="pill">약 45분</span><span class="pill">약 2,600엔</span><br><span style="color:var(--sub);font-size:14px">전석 지정석. 한국 여행 앱에서 교환권을 미리 사 두면 창구 줄이 짧아요. 연말이라 미리 예매.</span></div></div>
  <div class="r"><i>B</i><div><b>게이세이 액세스 특급·특급</b> <span class="pill">약 60~75분</span><span class="pill">1,000엔대</span><br><span style="color:var(--sub);font-size:14px">저렴하지만 일반 열차라 캐리어 들고 서서 갈 수도 있어요.</span></div></div></div>
- <p style="margin:6px 0 0;font-size:14px">제2터미널(T2) 먼저 정차 → 제1터미널(T1). 항공권의 터미널을 꼭 확인하세요.</p></div>`;
+ <p style="margin:6px 0 0;font-size:14px"><b>이스타항공은 제3터미널(T3)</b>이에요. 제3터미널엔 역이 없어서 <b>공항 제2터미널역</b>에서 내려 걸어서 약 10~15분이나 무료 셔틀버스로 이동해요.</p></div>`;
 
 const PACK=[
-['서류 · 돈',[['여권','유효기간 넉넉한지 확인. 사본·사진도 휴대폰에'],['항공권 e-티켓','12/30 20:00 나리타 → 인천, 터미널 확인'],['Visit Japan Web QR','출발 전에 입국심사·세관 정보 등록하고 QR 캡처'],['호텔 예약 확인서','미츠이 가든 호텔 우에노'],['엔화 현금','작은 식당·시장은 현금만 받는 곳이 있어요'],['지난번 남은 엔화','지갑·서랍에 남은 지폐·동전 챙기기'],['트래블카드 · 해외결제 카드','트래블월렛/트래블로그 등. 카드 두 장 이상'],['교통카드 (Suica 등)','아이폰은 지갑 앱 Suica 가능'],['여행자 보험','출발 전 가입']]],
+['서류 · 돈',[['여권','유효기간 넉넉한지 확인. 사본·사진도 휴대폰에'],['항공권 e-티켓','가는 편 WE503 인천 T1, 오는 편 ZE608 나리타 T3'],['Visit Japan Web QR','출발 전에 입국심사·세관 정보 등록하고 QR 캡처'],['호텔 예약 확인서','미츠이 가든 호텔 우에노'],['엔화 현금','작은 식당·시장은 현금만 받는 곳이 있어요'],['지난번 남은 엔화','지갑·서랍에 남은 지폐·동전 챙기기'],['트래블카드 · 해외결제 카드','트래블월렛/트래블로그 등. 카드 두 장 이상'],['교통카드 (Suica 등)','아이폰은 지갑 앱 Suica 가능'],['여행자 보험','출발 전 가입']]],
 ['전자기기',[['휴대폰 · 충전기 · 케이블',''],['돼지코 (A타입 어댑터)','일본은 110V 납작한 11자 콘센트예요'],['보조배터리','위탁수하물 금지, 기내에만'],['eSIM · 유심 · 포켓와이파이','도착하자마자 지도 써야 해요'],['멀티탭 (소형)','호텔 콘센트가 적을 때'],['이어폰','']]],
 ['옷 (12월 말 도쿄)',[['따뜻한 겉옷 (패딩·코트)','낮 10도 안팎, 아침저녁 0~5도. 건조하고 맑은 날이 많아요'],['히트텍 · 내복',''],['목도리 · 장갑',''],['편한 운동화','하루 2만 보 가까이 걸어요'],['잠옷 · 속옷 · 양말 3일치','호텔 잠옷이 있는지 확인'],['가벼운 실내용 옷','실내는 난방이 강해서 겹쳐 입기 좋게']]],
 ['세면용품',[['클렌징폼',''],['아이리무버',''],['화장솜',''],['샴푸','호텔에도 있지만 쓰던 게 편하면. 100ml 넘으면 위탁수하물에'],['트리트먼트',''],['치약',''],['칫솔','']]],
@@ -518,8 +532,8 @@ const show=id=>{document.querySelectorAll('.pg').forEach(p=>{const on=p.id===id;
  if(id==='plan'&&map)setTimeout(()=>{map.invalidateSize();fit()},50)};
 bot.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.p)});
 
-const t=new Date(),dep=new Date(2026,11,28),n=Math.round((dep-new Date(t.getFullYear(),t.getMonth(),t.getDate()))/864e5);
-document.getElementById('dday').textContent=n>0?'D-'+n:n===0?'D-DAY':(n>-3?'여행 중':'다녀왔어요');
+const t=new Date(),today=new Date(t.getFullYear(),t.getMonth(),t.getDate()),dep=new Date(2026,11,28),n=Math.round((dep-today)/864e5),fly=Math.round((new Date(2026,11,26)-today)/864e5);
+document.getElementById('dday').textContent=fly>0?'출국 D-'+fly:fly===0?'출국 D-DAY':(n>0?'우에노 D-'+n:(n>-3?'여행 중':'다녀왔어요'));
 let saved=null;try{saved=localStorage.getItem('tk-day')}catch(_){}
 const td=n<=0&&n>-3?DAYS[-n].id:saved;if(td){const b=tabs.querySelector(`[data-d="${td}"]`);if(b)b.click()}
 }
