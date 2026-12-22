@@ -42,6 +42,7 @@ main{padding:0 16px}
 .dayhead{margin:6px 0 12px}
 .dayhead h2{font-size:24px;line-height:1.2;margin:0}
 .dayhead p{margin:4px 0 0;color:var(--sub);font-size:15px}
+.pass{display:flex;gap:10px;align-items:center;border-radius:14px;padding:11px 14px;margin:0 0 10px;background:var(--redbg);color:var(--red);font-size:14px;line-height:1.45}.pass svg{flex:none;width:24px;height:24px}.pass b{display:block;font-size:16px;color:var(--red)}.pass span{color:var(--ink)}
 .note{border-radius:14px;padding:12px 14px;font-size:14px;margin:0 0 12px;background:var(--warnbg);color:var(--warn)}
 .note b{color:var(--ink)}
 .tl{list-style:none;margin:0;padding:0}
@@ -220,9 +221,9 @@ const DAYS=[
  ['17:30','shop','야마시로야 · 치이카와 사냥','우에노역 바로 앞 6층짜리 장난감 백화점. 치이카와·캐릭터 굿즈 층부터 공략. 21시 전후까지 영업.','ヤマシロヤ 上野',['pick']],
  ['18:30','see','아메요코 연말 시장','12월 28~31일은 설 장보기 인파로 시장이 가장 북적이는 시기. 연말 도쿄 분위기를 제대로 느낄 수 있어요. 소매치기 주의.','アメ横商店街'],
  ['19:30','food','츠키시마 몬자 모헤지 우에노점','몬자야키 저녁. 연말이라 대기 가능성 있으니 예약 가능하면 미리 예약.','月島もんじゃ もへじ 上野',['확인']],
- ['21:00','shop','돈키호테 우에노역앞점','쇼핑 탭의 돈키호테 리스트(곤약젤리·킷캣·안약·오이 소스 등)를 이날 밤에 몰아서 사기. 숙소까지 걸어서 금방이라 짐 걱정 없어요. 간 영양제·카베진 같은 의약품은 약을 파는 직원이 있는 시간에만 살 수 있으니, 못 샀으면 3일차에.','ドン・キホーテ 上野駅前店',['확인']],
+ ['21:00','shop','돈키호테 우에노역앞점','쇼핑 탭의 돈키호테 리스트(곤약젤리·킷캣·안약·오이 소스 등)를 이날 밤에 몰아서 사기. 숙소까지 걸어서 금방이라 짐 걱정 없어요. 간 영양제·카베진 같은 의약품은 약을 파는 직원이 있는 시간에만 살 수 있으니, 못 샀으면 3일차에. 면세 받으려면 <b>여권</b> 챙겨 가기.','ドン・キホーテ 上野駅前店',['확인']],
  ]},
-{id:'d2',chip:'12/29 화',title:'2일차 · 츠키지 → 긴자 → 롯폰기',sub:'아침 빵, 낮 문구 쇼핑, 밤엔 롯폰기 일루미네이션',
+{id:'d2',chip:'12/29 화',pass:'긴자 이토야·로프트·무인양품·유니클로·GU에서 텍스프리(면세) 받으려면 실물 여권이 필요해요.',title:'2일차 · 츠키지 → 긴자 → 롯폰기',sub:'아침 빵, 낮 문구 쇼핑, 밤엔 롯폰기 일루미네이션',
  note:'<b>513BAKERY는 도쿄에 츠키지 본점 하나</b>예요(일요일 휴무, 10:00~). 긴자에서 걸어서 15분이라 2일차 아침에 넣었어요. <br><b>롯폰기 일루미네이션 주의:</b> 롯폰기힐스 게야키자카와 미드타운 메인 일루미네이션은 <b>12/25에 끝나요.</b> 29일엔 미드타운의 \'빛의 산책길\'(2/23까지)과 아이스링크가 켜져 있어요. 더 화려한 걸 원하면 긴자 옆 <b>마루노우치 나카도리 일루미네이션</b>(2/14까지)이 대안이에요.',
  items:[
  ['08:45','move','우에노 → 츠키지','도쿄메트로 히비야선 우에노 → 츠키지, 환승 없이 약 15분.','築地駅'],
@@ -242,7 +243,7 @@ const DAYS=[
  ['20:45','see','옵션 · 모리 미술관 + 도쿄 시티뷰','시간·체력이 남으면. 미드타운에서 롯폰기힐스까지 걸어서 약 10분. 52층 전망대에서 도쿄타워 야경, 연말에도 쉬지 않고 밤 늦게까지 열어요.','森美術館',['옵션','확인']],
  ['21:30','move','롯폰기 → 우에노 (숙소)','히비야선 한 번에 우에노까지 약 25분. 모리 미술관까지 보면 22시 넘어서 출발.','上野駅'],
  ]},
-{id:'d3',chip:'12/30 수',title:'3일차 · 우에노 한 바퀴 → 나리타',sub:'짐은 호텔에 맡기고 가볍게, 16시 스카이라이너',
+{id:'d3',chip:'12/30 수',pass:'돈키호테 마지막 쇼핑 면세에 필요하고, 출국할 때도 써요. 짐 맡길 때 캐리어에 넣지 말고 몸에 지니기.',title:'3일차 · 우에노 한 바퀴 → 나리타',sub:'짐은 호텔에 맡기고 가볍게, 16시 스카이라이너',
  note:'<b>국립서양미술관은 12/28~1/1 연말 휴관</b>이라 이번 여행 중엔 안에 들어갈 수 없어요(1/2 재개관). 대신 아침 산책길에 세계유산 건물 외관을 보도록 넣었어요.<br><b>이스타항공 ZE608 · 20:00 나리타 제3터미널(T3) 출발 → 늦어도 17:30엔 T3 도착.</b> 호텔에서 게이세이 우에노역이 가까워서 짐을 맡기고 우에노 근처만 돌다가 스카이라이너로 가는 게 가장 편해요.',
  items:[
  ['08:30','see','체크아웃 · 짐 맡기기','프런트에 캐리어 보관 후 몸만 나가기. 보관표 꼭 챙기기. 15:30에 찾으러 온다고 말해 두기.','三井ガーデンホテル上野'],
@@ -279,6 +280,7 @@ const card=(it,i)=>{const [t,k,h,p,q,tags=[]]=it;return `<li data-i="${i}" ${it.
 
 document.getElementById('days').innerHTML=DAYS.map((d,i)=>`<section class="view${i?'':' on'}" id="${d.id}" role="tabpanel">
  <div class="dayhead"><h2>${d.title}</h2><p>${d.sub}</p></div>
+ ${d.pass?`<div class="pass"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9 16h6"/></svg><div><b>오늘은 여권 꼭 지참</b><span>${d.pass}</span></div></div>`:''}
  <div class="note">${d.note}</div><ol class="tl">${d.items.map(card).join('')}</ol></section>`).join('');
 const tabs=document.getElementById('daytabs');
 tabs.innerHTML=DAYS.map((d,i)=>`<button role="tab" aria-selected="${!i}" data-d="${d.id}">${d.chip}</button>`).join('');
